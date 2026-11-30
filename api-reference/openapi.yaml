@@ -3632,6 +3632,8 @@ paths:
                       type: array
                       items:
                         type: string
+                    seniority_levels:
+                      $ref: '#/components/schemas/SeniorityLevels'
                     locations:
                       type: array
                       items:
@@ -3730,7 +3732,7 @@ paths:
                       company_name: Salesforce
                       location: New York, NY
                       industry: Software Development
-                      seniority: VP
+                      seniority: Vice President
                       headcount_range: 201-500
                 meta:
                   amount_charged: 0.004
@@ -3775,6 +3777,8 @@ paths:
                       type: array
                       items:
                         type: string
+                    seniority_levels:
+                      $ref: '#/components/schemas/SeniorityLevels'
                     locations:
                       type: array
                       items:
@@ -5972,6 +5976,11 @@ paths:
                     status: error
                     status_code: 400
                     detail: {"headcounts": ["Object with name=999 does not exist."]}
+                Unknown technology:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"technologies": ["Object with name=HubSpot does not exist. Closest names: \"HubSpot Sales Hub\", \"HubSpot Marketing Hub\", \"Hubspot Connector for IICS\", \"greenclicks for Hubspot\", \"Integrasjon mellom Teams og HubSpot\". Technologies are named as LinkedIn names them; find a name with GET /api/v1/search/technologies/?search=<part of the name>."]}
                 Thin search not available:
                   value:
                     status: error
@@ -6078,6 +6087,11 @@ paths:
                     status: error
                     status_code: 400
                     detail: {"headcounts": ["Object with name=999 does not exist."]}
+                Unknown technology:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"technologies": ["Object with name=HubSpot does not exist. Closest names: \"HubSpot Sales Hub\", \"HubSpot Marketing Hub\", \"Hubspot Connector for IICS\", \"greenclicks for Hubspot\", \"Integrasjon mellom Teams og HubSpot\". Technologies are named as LinkedIn names them; find a name with GET /api/v1/search/technologies/?search=<part of the name>."]}
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402':
@@ -6097,6 +6111,77 @@ paths:
                   results_count: 530
                 meta:
                   amount_charged: 0
+  /api/v1/search/technologies/:
+    get:
+      tags:
+        - 9. Search
+      summary: List technologies
+      description: >-
+        The names the `technologies` company filter accepts, searched by part of
+        a name. Always free.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: >-
+            Part of a name, any case. Names that start with it come first, then
+            the shorter, closer name. Leave it out to page through every name
+            alphabetically.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 50
+          description: Names to return, from 1 to 1000.
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Names to skip, for pagination.
+      responses:
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 400
+                detail: {"limit": ["A whole number from 1 to 1000."]}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '200':
+          description: Technology names
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnologiesResponse'
+              example:
+                data:
+                  technologies:
+                    - id: 1157
+                      name: HubSpot Sales Hub
+                    - id: 1140
+                      name: HubSpot Marketing Hub
+                  results_count: 6
+                meta:
+                  amount_charged: 0
+                  limit: 2
+                  offset: 0
   /api/v1/search/database/company-leads/:
     post:
       tags:
@@ -6385,7 +6470,11 @@ paths:
       tags:
         - 9. Search
       summary: Count realtime companies
-      description: Count fresh companies matching filters. Billed per request.
+      description: >-
+        Count fresh companies matching filters. Billed per request. LinkedIn
+        counts companies by filters only, so this count does not take
+        `company_names` or `linkedins_links`. To count named companies, use
+        the database count (`/api/v1/search/database/companies/count/`).
       requestBody:
         required: true
         content:
@@ -7254,42 +7343,7 @@ components:
               example:
                 - female
             seniority_levels:
-              type: array
-              items:
-                type: string
-                enum:
-                  - In Training
-                  - Entry Level
-                  - Senior
-                  - Entry Level Manager
-                  - Experienced Manager
-                  - Director
-                  - Vice President
-                  - Strategic
-                  - Owner & Partner
-                  - CXO
-              description: >-
-                Seniority level of the lead's current role, as our model reads it
-                from the lead's job title and profile summary. A lead is included
-                if it matches at least one level. Case-insensitive; any other value
-                is rejected with `400`, and the error lists the levels. To leave a
-                level out, list the others.
-
-
-                Not the same as `seniorities`, which matches words in the job
-                title (`vp`, `director`, …). Each lead has one level, so a level
-                finds every title that means it without listing the titles. About
-                1% of leads have no level yet; a `seniority_levels` filter leaves
-                them out.
-
-
-                Database mode only. LinkedIn search has no such field, so realtime
-                search rejects it rather than returning a wider result set than you
-                asked for.
-              example:
-                - Director
-                - Vice President
-                - CXO
+              $ref: '#/components/schemas/SeniorityLevels'
             exact_locations:
               type: array
               items:
@@ -7315,6 +7369,43 @@ components:
                 returning the whole state.
               example:
                 - California, United States
+    SeniorityLevels:
+      type: array
+      items:
+        type: string
+        enum:
+          - In Training
+          - Entry Level
+          - Senior
+          - Entry Level Manager
+          - Experienced Manager
+          - Director
+          - Vice President
+          - Strategic
+          - Owner & Partner
+          - CXO
+      description: >-
+        Seniority level of the lead's current role, as our model reads it
+        from the lead's job title and profile summary. A lead is included
+        if it matches at least one level. Case-insensitive; any other value
+        is rejected with `400`, and the error lists the levels. To leave a
+        level out, list the others.
+
+
+        Not the same as `seniorities`, which matches words in the job
+        title (`vp`, `director`, …). Each lead has one level, so a level
+        finds every title that means it without listing the titles. About
+        1% of leads have no level yet; a `seniority_levels` filter leaves
+        them out.
+
+
+        Database mode only. LinkedIn search has no such field, so realtime
+        search rejects it rather than returning a wider result set than you
+        asked for.
+      example:
+        - Director
+        - Vice President
+        - CXO
     RealtimeLeadSearchRequest:
       allOf:
         - $ref: '#/components/schemas/LeadSearchRequest'
@@ -7673,6 +7764,29 @@ components:
               example:
                 min: 2010
                 max: 2020
+            technologies:
+              type: array
+              items:
+                type: string
+              description: >-
+                Technologies the company works with; a company is included if it
+                matches at least one. Each value is a name from Generect's
+                technologies list, written exactly as listed, case included. The
+                list is LinkedIn's, so its names are products rather than brands:
+                "HubSpot Marketing Hub" and "HubSpot Sales Hub", not "HubSpot".
+                Find a name with
+                [`GET /api/v1/search/technologies/?search=hubspot`](/api-reference/endpoint/search/technologies).
+                A name that is not on the list is a `400` that names the closest
+                listed ones.
+
+
+                In database mode a listed name matches companies whose LinkedIn
+                specialties contain it, ignoring case, so "Shopify" also matches
+                "Shopify Plus development". Examples: "Google Analytics",
+                "WordPress", "Shopify", "Salesforce Sales Cloud".
+              example:
+                - Google Analytics
+                - Shopify
     RealtimeCompanySearchRequest:
       allOf:
         - $ref: '#/components/schemas/CompanySearchRequest'
@@ -7698,7 +7812,12 @@ components:
               type: array
               items:
                 type: string
-              description: Search by specific company names or domains.
+              description: >-
+                Look up specific companies by name or domain. With
+                `company_names` or `linkedins_links` the search returns those
+                companies; LinkedIn signals (`hiring_on_linkedin`,
+                `recent_activities`, `keywords`) are not applied to them. Not
+                taken by the realtime count.
             recent_activities:
               type: array
               items:
@@ -7755,7 +7874,10 @@ components:
               type: array
               items:
                 type: string
-              description: Filter by specific LinkedIn company URLs.
+              description: >-
+                Look up specific companies by LinkedIn company URL. Works like
+                `company_names`: LinkedIn signals are not applied, and the
+                realtime count does not take it.
             include_total_count:
               type: boolean
               default: false
@@ -8084,6 +8206,37 @@ components:
               description: Number of records matching the filters.
         meta:
           $ref: '#/components/schemas/Meta'
+    TechnologiesResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            technologies:
+              type: array
+              description: One page of names, in the order described under `search`.
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    description: The technology's id on Generect's list.
+                  name:
+                    type: string
+                    description: The name to send in `technologies`, exactly as written here.
+            results_count:
+              type: integer
+              description: Every name that matches `search`, not only this page.
+        meta:
+          type: object
+          properties:
+            amount_charged:
+              type: number
+              description: Always 0.
+            limit:
+              type: integer
+            offset:
+              type: integer
     CompanyLeadsCountResponse:
       type: object
       properties:
