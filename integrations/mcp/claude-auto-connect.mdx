@@ -1,0 +1,88 @@
+---
+title: Claude auto-connect
+description: Connect everyone in your Claude Team or Enterprise organization to Generect, with no sign-in of their own
+---
+
+With auto-connect, an admin of your Claude organization connects Generect once, and every member gets it the first time they need it: no sign-in page, no consent screen. Claude vouches for each person with a signed assertion under an issuer URL that belongs to your Claude organization, and Generect lets in only members of your Generect team whose email is verified.
+
+<Note>
+  Auto-connect needs a Claude **Team** or **Enterprise** plan and a Generect
+  **team** (Settings → Team). People are matched by email: each person's Claude
+  email must be the email of their Generect account, and that account must be a
+  member of your team with a verified address. Anyone else sees the usual
+  **Connect** button in Claude and can sign in as before.
+</Note>
+
+## What you need
+
+- An **Owner** or **Primary Owner** of your Claude organization, who sets up connectors in Claude.
+- The **owner or an admin** of your Generect team, who adds the issuer URL in Generect. One person can be both.
+- Generect added to your Claude organization as a connector at `https://mcp.generect.com/mcp`. See [Remote MCP](/integrations/mcp/remote-mcp).
+
+## Set up Claude-issued auto-connect
+
+<Steps>
+  <Step title="Open auto-connect in Claude">
+    In Claude, go to [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) and select **Generect**. On the **Configuration** tab, click **Set up** next to **Auto-connect**.
+  </Step>
+
+  <Step title="Choose Claude-issued and copy the issuer URL">
+    On the **Connect** step, select **Claude-issued** under **Identity source** and copy the issuer URL. It looks like this:
+
+    ```
+    https://identity.anthropic.com/issuers/<your-issuer-id>
+    ```
+
+    The URL belongs to your Claude organization. It is not a secret, but Generect accepts it for one Generect team only.
+  </Step>
+
+  <Step title="Add the issuer URL in Generect">
+    In [Generect](https://app.generect.com), go to **Settings → Team**. In **Claude auto-connect**, paste the URL into **Claude issuer URLs**, click **Add**, and turn on **Auto-connect from Claude**.
+
+    Only the team's owner and admins see this section. If your company has several Claude organizations, add the issuer URL of each one.
+  </Step>
+
+  <Step title="Test the connection in Claude">
+    Back in Claude, leave the tenant field empty: Generect does not need a tenant ID. Click **Test connection**, then **Continue**.
+
+    If Claude asks for a tenant ID anyway, Generect shows yours under the issuer URLs (**Tenant ID, only if Claude asks for one**).
+  </Step>
+
+  <Step title="Choose who gets Generect">
+    Choose the roles that get Generect automatically. All roles get it by default; to try it with one group first, select only that group's custom role. Click **Save**.
+  </Step>
+</Steps>
+
+Before you announce it, ask two or three people to open Claude, check that Generect is connected, and run a real request.
+
+## How people are matched
+
+| Claude sends | Generect checks |
+| --- | --- |
+| The issuer URL of your Claude organization | A Generect team added this exact URL and has auto-connect on |
+| The person's Claude email | A member of that team has this email (letter case is ignored; dots and `+` tags must match) |
+| | The member's Generect email is verified and the account is active |
+
+What a connected person does in Claude is billed as it is everywhere else in Generect: from the team wallet, within the person's monthly limit if the team sets one. Generect creates an API key named **Claude auto-connect** in that person's account for these calls; it is listed with their other API keys.
+
+## When something does not connect
+
+Claude's **Test connection** shows Generect's reason. The common ones:
+
+| Message | What to do |
+| --- | --- |
+| No Generect team trusts this Claude issuer with auto-connect on | Add the issuer URL in **Settings → Team** and turn on **Auto-connect from Claude** |
+| *email* is not a member of the Generect team | Invite that email to the team, or check that the person's Claude email is their Generect email |
+| *email* has not verified the email address of their Generect account | The person confirms their email from Generect's verification message |
+| Registered by another Generect team | Each Claude organization can connect one Generect team. Remove the URL from the other team first |
+
+## When someone leaves
+
+When you remove a person from your Claude organization, Claude stops signing them in. A connection Generect already granted lasts at most one hour. Remove the person from your Generect team as well, and do it before their email address is given to someone else.
+
+To turn auto-connect off for everyone, turn off **Auto-connect from Claude** in Generect, or choose **Disable** in the connector's **Auto-connect** settings in Claude. People can still connect Generect themselves.
+
+## More
+
+- [Auto-connect your organization's apps to Claude](https://support.claude.com/en/articles/15537633-auto-connect-your-organization-s-apps-to-claude) (Claude Help Center)
+- [Remote MCP](/integrations/mcp/remote-mcp)
