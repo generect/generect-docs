@@ -18,14 +18,14 @@ POST /enrich/database/company/    POST /enrich/realtime/company/
 | Data source | Generect's continuously growing database | Live LinkedIn lookup at request time |
 | Response time | Under 1 second | 5–60 seconds |
 | Price | Lower | Higher |
-| Lead freshness | Updated within the last 12 months | As of the moment of the request |
+| Lead freshness | Updated within the last 365 days | As of the moment of the request |
 | Filters | Core set (see below) | Full set — keywords, past companies, schools, groups, live signals |
 | Count endpoints | Free, instant | Billable, per request |
 | Nothing found | 0 results, $0 — **no hidden live fallback** | No Data — No Charge |
 
 <Tip>
   Start with database mode: it answers instantly and costs less. Database-mode
-  lead results are limited to lead records updated within the last 12 months;
+  lead results are limited to lead records updated within the last 365 days;
   this freshness limit does not describe database-mode company results. Switch
   the same request to realtime when you need a live lookup or filters database
   mode doesn't support.
@@ -35,7 +35,7 @@ POST /enrich/database/company/    POST /enrich/realtime/company/
 
 **Use database when:**
 - you process volume and care about cost and speed (list building, scoring, backfills)
-- lead records updated within the last 12 months are acceptable for your workflow
+- lead records updated within the last 365 days are acceptable for your workflow
 - you want free counts to size an audience before paying for results
 
 **Use real-time when:**
