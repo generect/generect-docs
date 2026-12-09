@@ -19,7 +19,7 @@ These are the per-result prices every account starts on (see [Spend & Save tiers
 | Preview | `POST /preview/leads/` | **\$0.002** | per returned (masked) result — free for the rest of the month once your spend that month reaches \$2,000 |
 | Phone Finder | `POST /phone/find/` (+ `/bulk/`) | **$0.40** | per **found** phone |
 
-<Info>Prices above are the Tier 0 (standard) rate, and they are what **every API account pays until its lifetime spend reaches \$20,000**. API discounts begin at that threshold and then deepen with each tier; the platform (UI) operations start discounting much earlier, at \$500. Your current rate is always the one in your [billing settings](https://app.generect.com/settings/billing) — and in `meta.amount_charged` on every response. See [Spend & Save tiers](/billing/managing-billing).</Info>
+<Info>Prices above are the Tier 0 (standard) rate, and they are what **every API account pays until its lifetime spend reaches \$20,000**. API discounts begin at that threshold and then deepen with each tier; the platform (UI) operations start discounting much earlier, at \$500. Your current rate is always the one in your [billing settings](https://app.generect.com/settings/billing) — and in `meta.amount_charged` on every billed response. See [Spend & Save tiers](/billing/managing-billing).</Info>
 
 <Note>**Preview** is the one API price that never moves with your tier — it stays at \$0.002 per returned result on every tier. What does move is the monthly free tier: once your account's total spend within the current calendar month reaches \$2,000, `POST /preview/leads/` is free for the rest of that month, and the counter restarts on the 1st (UTC). The `preview_tier` flag on [`GET /accounts/me/`](/api-reference/endpoint/accounts/get-account-me) reports the current state. Preview inside the Generect web app is always free — \$0.002 is the API price.</Note>
 
@@ -29,7 +29,7 @@ These are the per-result prices every account starts on (see [Spend & Save tiers
 amount charged (USD) = billable results × operation price × your tier multiplier
 ```
 
-Every API response reports exactly what it cost in `meta.amount_charged` (USD), so you never have to guess after the fact.
+Every billed API response reports exactly what it cost in `meta.amount_charged` (USD), so you never have to guess after the fact. A free endpoint such as [Typeahead](/api-reference/endpoint/search/typeahead) answers without `meta`.
 
 ```json
 {
