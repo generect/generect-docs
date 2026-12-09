@@ -4387,6 +4387,541 @@ paths:
                   source: lead_by_link
                 meta:
                   amount_charged: 0.04
+  /api/v1/enrich/realtime/lead/articles/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich lead articles
+      description: >-
+        A lead's LinkedIn articles, newest first, with the full text on request.
+        Billed 1 credit per started 10 articles returned; a lead with no articles
+        is free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadArticlesRequest'
+            examples:
+              Latest articles:
+                value:
+                  linkedin_url: https://www.linkedin.com/in/jordan-ellis
+              With the full text:
+                value:
+                  linkedin_url: https://www.linkedin.com/in/jordan-ellis
+                  count: 50
+                  with_text: true
+      responses:
+        '400':
+          description: Validation error, or a lead that does not exist. Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Count out of range:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"count": ["Ensure this value is less than or equal to 50."]}
+                Lead does not exist:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Does not exist
+                    input: https://www.linkedin.com/in/no-such-person-here
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinProfileExtrasInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: The lead's articles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadArticlesResponse'
+              example:
+                data:
+                  articles:
+                    - urn: urn:li:linkedInArticle:7533126432587874765
+                      title: What we learned from 10,000 cold emails
+                      link: https://www.linkedin.com/pulse/what-we-learned-from-10000-cold-emails-jordan-ellis-x7kqf/
+                      published_at: '2026-11-30T11:15:00Z'
+                      cover_image: https://media.licdn.com/dms/image/v2/D4E12AQExample/article-cover_image-shrink_720_1280/0/1
+                      newsletter: Outbound Notes
+                      post_urn: urn:li:ugcPost:7533126433011499008
+                      text: |-
+                        Most cold email advice is about subject lines.
+
+                        Ours was about who we wrote to.
+                  total: 14
+                meta:
+                  amount_charged: 0.04
+  /api/v1/enrich/realtime/lead/endorsers/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich lead endorsers
+      description: >-
+        A lead's skills with their endorsement counts, and the people who
+        endorsed them. Billed 1 credit per started 20 endorsers returned; a lead
+        nobody endorsed is free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadEndorsersRequest'
+            examples:
+              First 20 endorsers:
+                value:
+                  linkedin_url: https://www.linkedin.com/in/jordan-ellis
+              Up to 100 endorsers:
+                value:
+                  linkedin_url: ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9
+                  count: 100
+      responses:
+        '400':
+          description: Validation error, or a lead that does not exist. Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Count out of range:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"count": ["Ensure this value is less than or equal to 200."]}
+                Lead does not exist:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Does not exist
+                    input: https://www.linkedin.com/in/no-such-person-here
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinProfileExtrasInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: The lead's skills and endorsers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadEndorsersResponse'
+              example:
+                data:
+                  skills:
+                    - name: Sales Development
+                      endorsements: 44
+                      urn: urn:li:fsd_skill:(ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9,12)
+                    - name: Cold Email
+                      endorsements: 17
+                      urn: urn:li:fsd_skill:(ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9,3)
+                    - name: Public Speaking
+                      endorsements: 0
+                      urn: urn:li:fsd_skill:(ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9,27)
+                  endorsers:
+                    - name: Sam Rivera
+                      headline: Founder at Northwind Labs
+                      link: https://www.linkedin.com/in/sam-rivera
+                      id: ACoAABx7Hk2BqR4tN8mW1vZ3cY6pL9sD0fG5hJ2
+                      public_identifier: sam-rivera
+                      skills:
+                        - Sales Development
+                        - Cold Email
+                    - name: Avery Chen
+                      headline: SDR Team Lead at Fabrikam
+                      link: https://www.linkedin.com/in/avery-chen
+                      id: ACoAACm3Rt8WzQ1vB6nK4xY7dP2sL5fH9gJ0kM3
+                      public_identifier: avery-chen
+                      skills:
+                        - Sales Development
+                meta:
+                  amount_charged: 0.04
+  /api/v1/enrich/realtime/lead/honors/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich lead honors
+      description: >-
+        A lead's honors and awards: name, issuer, date, what it is associated with
+        and its description. Billed 1 credit; a lead with none is free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadHonorsRequest'
+            example:
+              linkedin_url: https://www.linkedin.com/in/jordan-ellis
+      responses:
+        '400':
+          description: Validation error, or a lead that does not exist. Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                No lead given:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"linkedin_url": ["This field is required."]}
+                Lead does not exist:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Does not exist
+                    input: https://www.linkedin.com/in/no-such-person-here
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinProfileExtrasInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: The lead's honors and awards
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadHonorsResponse'
+              examples:
+                Honors:
+                  value:
+                    data:
+                      honors:
+                        - name: Top 40 Under 40 in Sales
+                          issued_by: SalesTech Weekly
+                          issued_at: May 2024
+                          associated_with:
+                            name: Contoso
+                            company_id: '2814573'
+                          description: For building an SDR team from 2 to 40 people in two years.
+                        - name: Dean's List
+                          issued_by: null
+                          issued_at: '2016'
+                          associated_with: null
+                          description: null
+                      total: 2
+                    meta:
+                      amount_charged: 0.04
+                None (free):
+                  value:
+                    data:
+                      honors: []
+                      total: 0
+                    meta:
+                      amount_charged: 0
+  /api/v1/enrich/realtime/company/employee-stats/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich company employee stats
+      description: >-
+        What a company's "People" tab on LinkedIn shows: how many people work
+        there, and where they live, where they studied, what they do, their
+        skills and their fields of study, each with a count. Billed 1 credit; a
+        company with nobody on LinkedIn is free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyEmployeeStatsRequest'
+            examples:
+              By company link:
+                value:
+                  company: https://www.linkedin.com/company/oracle/
+              By company id:
+                value:
+                  company: '1028'
+      responses:
+        '400':
+          description: >-
+            Validation error, or a company link that names no company. Neither is
+            charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                No company given:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"company": ["This field is required."]}
+                No such company:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Bad input
+                    company: https://www.linkedin.com/company/no-such-company-here
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinProfileExtrasInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: The company's employee counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyEmployeeStatsResponse'
+              example:
+                data:
+                  company:
+                    id: '1028'
+                  total_employees: 151704
+                  locations:
+                    - id: '103644278'
+                      name: United States
+                      count: 57443
+                    - id: '102713980'
+                      name: India
+                      count: 53022
+                  schools:
+                    - id: '15250306'
+                      name: Stanford University
+                      count: 3120
+                  functions:
+                    - id: '8'
+                      name: Engineering
+                      count: 60723
+                    - id: '25'
+                      name: Sales
+                      count: 20236
+                  skills:
+                    - id: '1346'
+                      name: SQL
+                      count: 37894
+                  fields_of_study:
+                    - id: '100189'
+                      name: Computer Science
+                      count: 26873
+                meta:
+                  amount_charged: 0.04
+  /api/v1/enrich/realtime/group/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich group
+      description: >-
+        A LinkedIn group: its name, description, rules, member count, creation
+        date, type, visibility, logo, region, industries, recent activity and its
+        owners and managers. Billed 1 credit; a group that does not exist is
+        free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+            examples:
+              By group link:
+                value:
+                  group: https://www.linkedin.com/groups/9876543/
+              By group id:
+                value:
+                  group: '9876543'
+      responses:
+        '400':
+          description: Validation error, or a group that does not exist. Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Not a group:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"group": ["a /groups/<id>/ link, urn:li:group:<id> or the numeric id"]}
+                Group does not exist:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Does not exist
+                    input: '9876543'
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinProfileExtrasInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: The group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupResponse'
+              example:
+                data:
+                  group:
+                    id: '9876543'
+                    link: https://www.linkedin.com/groups/9876543/
+                    name: B2B Sales Development
+                    description: A place for SDRs and their managers to swap what works in outbound.
+                    rules: No pitching. Job posts on Fridays only.
+                    member_count: 16298
+                    created_at: '2018-01-11T01:23:42Z'
+                    type: STANDARD
+                    is_public: true
+                    logo: https://media.licdn.com/dms/image/v2/D5607AQExample/group-logo_image-shrink_400x400/0/1
+                    geo:
+                      id: '92000000'
+                      name: Worldwide
+                    industries:
+                      - id: '80'
+                        name: Advertising Services
+                      - id: '96'
+                        name: IT Services and IT Consulting
+                    activity:
+                      - +4 members in the last week
+                    admins:
+                      - role: owner
+                        name: Jordan Ellis
+                        headline: Head of Sales at Contoso
+                        link: https://www.linkedin.com/in/jordan-ellis
+                        id: ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9
+                        public_identifier: jordan-ellis
+                        joined_at: '2018-06-22T14:02:56Z'
+                meta:
+                  amount_charged: 0.04
+  /api/v1/enrich/realtime/job/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich job posting
+      description: >-
+        One LinkedIn job posting in full: description, company, location, work
+        type, experience level, job functions, industries, benefits, state,
+        dates and how to apply. Billed 1 credit; a job that does not exist is
+        free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobRequest'
+            examples:
+              By job link:
+                value:
+                  job: https://www.linkedin.com/jobs/view/4471772879/
+              By job id:
+                value:
+                  job: '4471772879'
+      responses:
+        '400':
+          description: Validation error, or a job that does not exist. Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Not a job:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"job": ["a /jobs/view/<id>/ link, urn:li:jobPosting:<id> or the numeric id"]}
+                Job does not exist:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Does not exist
+                    input: '4471772879'
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinJobsInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: The job posting
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+              example:
+                data:
+                  job:
+                    id: '4471772879'
+                    urn: urn:li:jobPosting:4471772879
+                    title: NA Sales Representative, Data Platform Healthcare
+                    link: https://www.linkedin.com/jobs/view/4471772879/
+                    description: |-
+                      Job Description
+
+                      Data Platform Account Executive
+                    company:
+                      id: '1028'
+                      name: Oracle
+                      universal_name: oracle
+                      link: https://www.linkedin.com/company/oracle
+                      staff_count: 203599
+                      logo: https://media.licdn.com/dms/image/v2/D4E0BAQExample/company-logo_400_400/0/1
+                    location: Kansas, United States
+                    geo_id: '104403803'
+                    country: US
+                    employment_type: full_time
+                    work_types:
+                      - remote
+                    experience_level: Mid-Senior level
+                    standardized_title: Salesperson
+                    job_functions:
+                      - Sales
+                    industries:
+                      - id: '96'
+                        name: IT Services and IT Consulting
+                    benefits:
+                      - 401(k)
+                    state: LISTED
+                    listed_at: '2026-10-21T10:03:19Z'
+                    original_listed_at: '2026-09-29T23:02:40Z'
+                    is_reposted: true
+                    expires_at: '2026-11-29T07:00:56Z'
+                    apply:
+                      is_easy_apply: false
+                      is_off_linkedin: true
+                      url: https://careers.oracle.example.com/job/346309/
+                    application_limit_reached: false
+                meta:
+                  amount_charged: 0.04
   /api/v1/enrich/database/company/:
     post:
       tags:
@@ -6580,6 +7115,221 @@ paths:
                   results_count: 320
                 meta:
                   amount_charged: 12.8
+  /api/v1/search/realtime/jobs/:
+    post:
+      tags:
+        - 9. Search
+      summary: Search LinkedIn jobs
+      description: >-
+        Search LinkedIn job postings the way LinkedIn's Jobs page does: by
+        keywords, location, date posted, experience level, job type, work type,
+        company, industry and Easy Apply. Billed 1 credit per started 25 jobs
+        returned; nothing found is free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobSearchRequest'
+            examples:
+              Remote SDR jobs posted today:
+                value:
+                  keywords: sales development representative
+                  location: United States
+                  sort: recent
+                  posted_within: day
+                  work_types:
+                    - remote
+                  count: 25
+              Next page:
+                value:
+                  keywords: sales development representative
+                  location: United States
+                  sort: recent
+                  posted_within: day
+                  work_types:
+                    - remote
+                  count: 25
+                  start: 25
+              One company's director jobs:
+                value:
+                  company:
+                    - '1028'
+                  experience_level:
+                    - director
+                  location: '103644278'
+      responses:
+        '400':
+          description: >-
+            Validation error, or a `location` or `company` that names nothing.
+            Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Unknown work type:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"work_types": {"0": ["\"office\" is not a valid choice."]}}
+                More than 5 company links:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"company": ["at most 5 company links in one request; numeric ids are not limited"]}
+                Place names nothing:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Bad input
+                    location: Atlantis
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/LinkedinJobsInFlight'
+        '500':
+          $ref: '#/components/responses/LinkedinReadFailed'
+        '200':
+          description: Job postings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobSearchResponse'
+              example:
+                data:
+                  jobs:
+                    - id: '4471772879'
+                      urn: urn:li:jobPosting:4471772879
+                      title: Sales Development Representative
+                      link: https://www.linkedin.com/jobs/view/4471772879/
+                      company:
+                        id: '1028'
+                        name: Oracle
+                        link: https://www.linkedin.com/company/1028/
+                        logo: https://media.licdn.com/dms/image/v2/D4E0BAQExample/company-logo_400_400/0/1
+                      location: United States
+                      work_type: remote
+                      salary: $110K/yr - $130K/yr + Commission
+                      benefits: 401(k), +4 benefits
+                      listed_at: '2026-10-21T11:42:28Z'
+                      is_promoted: false
+                      is_easy_apply: true
+                      is_reposted: false
+                      is_verified: true
+                  total: 524
+                  next_start: 25
+                meta:
+                  amount_charged: 0.04
+  /api/v1/search/typeahead/:
+    post:
+      tags:
+        - 9. Search
+      summary: Typeahead
+      description: >-
+        LinkedIn's own ids for a place, an industry, a school or a company, by
+        name: the ids the jobs search's `location`, `industry` and `company` and
+        the posts search's `author_industries` and `author_companies` take. Free,
+        and capped at 100 new lookups an hour per account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TypeaheadRequest'
+            examples:
+              A place:
+                value:
+                  type: location
+                  keywords: Kyiv
+              An industry:
+                value:
+                  type: industry
+                  keywords: software
+                  count: 5
+              A company:
+                value:
+                  type: company
+                  keywords: generect
+      responses:
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 400
+                detail: {"type": ["\"planet\" is not a valid choice."]}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          description: >-
+            Too many typeahead requests in flight (at most 5 at once per API key
+            and source IP, `X-RateLimit-Scope: linkedin_typeahead`,
+            `Retry-After: 1`), or more than 100 new lookups this hour for your
+            account. The hourly cap resets at the top of each hour, and
+            `Retry-After` gives the seconds until then. A lookup answered from
+            the cache does not count, so words looked up before keep answering.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Too many in flight:
+                  value:
+                    status: error
+                    status_code: 429
+                    detail: Too Many Requests
+                Hourly cap reached:
+                  value:
+                    status: error
+                    status_code: 429
+                    detail: At most 100 new words an hour; words asked before still answer. Expected available in 1312 seconds.
+        '500':
+          description: LinkedIn could not be read. Retry with backoff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 500
+                detail: Try again later
+        '200':
+          description: Matches, in LinkedIn's order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypeaheadResponse'
+              examples:
+                A place:
+                  value:
+                    data:
+                      results:
+                        - id: '104035893'
+                          urn: urn:li:fsd_geo:104035893
+                          name: Kyiv, Kyiv City, Ukraine
+                          subtitle: null
+                          country: ua
+                        - id: '103173899'
+                          urn: urn:li:fsd_geo:103173899
+                          name: Kyiv City, Ukraine
+                          subtitle: null
+                          country: ua
+                        - id: '90010216'
+                          urn: urn:li:fsd_geo:90010216
+                          name: Kyiv Metropolitan Area
+                          subtitle: null
+                          country: null
   /api/v1/phone/find/:
     post:
       tags:
@@ -9751,6 +10501,834 @@ components:
                     additionalProperties:
                       type: integer
 
+    LeadProfileRequest:
+      type: object
+      required:
+        - linkedin_url
+      properties:
+        linkedin_url:
+          type: string
+          maxLength: 300
+          description: >-
+            The lead: a LinkedIn profile URL (`https://www.linkedin.com/in/jordan-ellis`),
+            the public identifier alone (`jordan-ellis`) or a LinkedIn profile id
+            (`ACoAA…`).
+          example: https://www.linkedin.com/in/jordan-ellis
+    LeadArticlesRequest:
+      description: A field the endpoint does not know is a `400`.
+      allOf:
+        - $ref: '#/components/schemas/LeadProfileRequest'
+        - type: object
+          properties:
+            count:
+              type: integer
+              minimum: 1
+              maximum: 50
+              default: 10
+              description: The most articles to return, newest first.
+            with_text:
+              type: boolean
+              default: false
+              description: Add each article's full text, as plain text, in `text`.
+    LeadArticlesResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            articles:
+              type: array
+              items:
+                $ref: '#/components/schemas/LeadArticle'
+            total:
+              type: integer
+              nullable: true
+              description: How many articles the lead has published on LinkedIn.
+        meta:
+          $ref: '#/components/schemas/Meta'
+    LeadArticle:
+      type: object
+      description: One article the lead published on LinkedIn. A field other than `title` is null when LinkedIn does not show it.
+      properties:
+        urn:
+          type: string
+          nullable: true
+          description: The article's LinkedIn urn.
+        title:
+          type: string
+        link:
+          type: string
+          nullable: true
+          description: The article's `https://www.linkedin.com/pulse/…` link.
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the article was published, in UTC.
+        cover_image:
+          type: string
+          nullable: true
+          description: The cover picture, or the thumbnail of a cover video, at the largest size LinkedIn has.
+        newsletter:
+          type: string
+          nullable: true
+          description: The name of the LinkedIn newsletter the article came out in, if any.
+        post_urn:
+          type: string
+          nullable: true
+          description: >-
+            The feed post that announced the article. The post enrich endpoint
+            (`POST /api/v1/enrich/realtime/post/`) takes it as `linkedin_url` for
+            the article's likers and comments.
+        text:
+          type: string
+          nullable: true
+          description: The article's full text, as plain text. Sent only with `with_text`.
+    LeadEndorsersRequest:
+      description: A field the endpoint does not know is a `400`.
+      allOf:
+        - $ref: '#/components/schemas/LeadProfileRequest'
+        - type: object
+          properties:
+            count:
+              type: integer
+              minimum: 1
+              maximum: 200
+              default: 20
+              description: The most endorsers to return.
+    LeadEndorsersResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            skills:
+              type: array
+              description: The lead's skills in the profile's own order, pinned skills first, each with its endorsement count.
+              items:
+                $ref: '#/components/schemas/LeadSkill'
+            endorsers:
+              type: array
+              description: >-
+                The people who endorsed the lead, each listed once. They are
+                collected skill by skill in the order of `skills` until `count`
+                people are found, so a lead whose endorsers are spread over many
+                skills can come back with fewer than `count`.
+              items:
+                $ref: '#/components/schemas/LeadEndorser'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    LeadSkill:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        endorsements:
+          type: integer
+          description: How many people endorsed the skill.
+        urn:
+          type: string
+          description: The skill's LinkedIn urn on this profile.
+    LeadEndorser:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        headline:
+          type: string
+          nullable: true
+        link:
+          type: string
+          description: LinkedIn URL of the person.
+        id:
+          type: string
+          description: The person's LinkedIn profile id (`ACoAA…`).
+        public_identifier:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          description: >-
+            The skills this person endorsed, among the skills read for this
+            request. They may have endorsed others too.
+          items:
+            type: string
+    LeadHonorsRequest:
+      description: A field the endpoint does not know is a `400`.
+      allOf:
+        - $ref: '#/components/schemas/LeadProfileRequest'
+        - type: object
+          properties:
+            count:
+              type: integer
+              minimum: 1
+              maximum: 100
+              default: 50
+              description: The most honors to return.
+    LeadHonorsResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            honors:
+              type: array
+              description: In the profile's order.
+              items:
+                $ref: '#/components/schemas/LeadHonor'
+            total:
+              type: integer
+              nullable: true
+              description: How many honors the profile lists; 0 when it has none.
+        meta:
+          $ref: '#/components/schemas/Meta'
+    LeadHonor:
+      type: object
+      properties:
+        name:
+          type: string
+        issued_by:
+          type: string
+          nullable: true
+          description: Who gave the award.
+        issued_at:
+          type: string
+          nullable: true
+          description: The date as LinkedIn shows it, a month and a year or a year alone (`May 2024`, `2016`).
+        associated_with:
+          type: object
+          nullable: true
+          description: The school or company the honor is associated with on the profile.
+          properties:
+            name:
+              type: string
+            company_id:
+              type: string
+              nullable: true
+              description: Its numeric LinkedIn company id, when LinkedIn links one.
+        description:
+          type: string
+          nullable: true
+    CompanyEmployeeStatsRequest:
+      type: object
+      required:
+        - company
+      description: A field the endpoint does not know is a `400`.
+      properties:
+        company:
+          type: string
+          maxLength: 300
+          description: >-
+            The company: a numeric LinkedIn company id (`1028`), `urn:li:company:<id>`,
+            a company link (`https://www.linkedin.com/company/oracle/`) or the
+            slug alone (`oracle`).
+          example: https://www.linkedin.com/company/oracle/
+    CompanyEmployeeStatsResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            company:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: The company's numeric LinkedIn id.
+            total_employees:
+              type: integer
+              nullable: true
+              description: People on LinkedIn who work at the company now.
+            locations:
+              type: array
+              description: Where they live.
+              items:
+                $ref: '#/components/schemas/EmployeeStat'
+            schools:
+              type: array
+              description: Where they studied.
+              items:
+                $ref: '#/components/schemas/EmployeeStat'
+            functions:
+              type: array
+              description: What they do (job function).
+              items:
+                $ref: '#/components/schemas/EmployeeStat'
+            skills:
+              type: array
+              description: Their skills.
+              items:
+                $ref: '#/components/schemas/EmployeeStat'
+            fields_of_study:
+              type: array
+              description: What they studied.
+              items:
+                $ref: '#/components/schemas/EmployeeStat'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    EmployeeStat:
+      type: object
+      description: >-
+        One value of the company's "People" tab, with the number of its
+        employees it covers. One person can count under several values, so the
+        counts of a list need not add up to `total_employees`.
+      properties:
+        id:
+          type: string
+          description: LinkedIn's id of the value (a location's geo id, a school's or skill's id).
+        name:
+          type: string
+          nullable: true
+        count:
+          type: integer
+          nullable: true
+          description: How many of the company's employees it covers.
+    GroupRequest:
+      type: object
+      required:
+        - group
+      description: A field the endpoint does not know is a `400`.
+      properties:
+        group:
+          type: string
+          maxLength: 300
+          description: >-
+            The group: a group link (`https://www.linkedin.com/groups/9876543/`),
+            `urn:li:group:<id>` or the numeric id.
+          example: https://www.linkedin.com/groups/9876543/
+    GroupResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            group:
+              $ref: '#/components/schemas/Group'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Group:
+      type: object
+      description: A LinkedIn group. A field LinkedIn does not show is null, a list empty.
+      properties:
+        id:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        rules:
+          type: string
+          nullable: true
+        member_count:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the group was created, in UTC.
+        type:
+          type: string
+          nullable: true
+          description: LinkedIn's group type, such as `STANDARD`.
+        is_public:
+          type: boolean
+          nullable: true
+          description: True when LinkedIn shows the group as public.
+        logo:
+          type: string
+          nullable: true
+          description: The group's logo at the largest size LinkedIn has.
+        geo:
+          type: object
+          nullable: true
+          description: The region the group is for.
+          properties:
+            id:
+              type: string
+              nullable: true
+              description: LinkedIn's geo id.
+            name:
+              type: string
+              nullable: true
+        industries:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: LinkedIn's industry id.
+              name:
+                type: string
+                nullable: true
+        activity:
+          type: array
+          description: LinkedIn's activity lines for the group, such as "+4 members in the last week".
+          items:
+            type: string
+        admins:
+          type: array
+          description: The group's owners, then its managers.
+          items:
+            $ref: '#/components/schemas/GroupAdmin'
+    GroupAdmin:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+            - owner
+            - manager
+        name:
+          type: string
+          nullable: true
+        headline:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+          description: LinkedIn URL of the person.
+        id:
+          type: string
+          nullable: true
+          description: The person's LinkedIn profile id (`ACoAA…`).
+        public_identifier:
+          type: string
+          nullable: true
+        joined_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When they joined the group, in UTC.
+    JobRequest:
+      type: object
+      required:
+        - job
+      description: A field the endpoint does not know is a `400`.
+      properties:
+        job:
+          type: string
+          maxLength: 500
+          description: >-
+            The job: a job link (`https://www.linkedin.com/jobs/view/4471772879/`,
+            or any LinkedIn jobs link with `?currentJobId=<id>`),
+            `urn:li:jobPosting:<id>` or the numeric id.
+          example: https://www.linkedin.com/jobs/view/4471772879/
+    JobResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            job:
+              $ref: '#/components/schemas/Job'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Job:
+      type: object
+      description: One LinkedIn job posting. A field LinkedIn does not show is null, a list empty.
+      properties:
+        id:
+          type: string
+          nullable: true
+        urn:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+          description: The job description, as plain text.
+        company:
+          type: object
+          nullable: true
+          description: >-
+            The employer. When the posting names a company without a LinkedIn
+            page, only `name` is set.
+          properties:
+            id:
+              type: string
+              nullable: true
+              description: The company's numeric LinkedIn id.
+            name:
+              type: string
+              nullable: true
+            universal_name:
+              type: string
+              nullable: true
+              description: The company's LinkedIn slug.
+            link:
+              type: string
+              nullable: true
+            staff_count:
+              type: integer
+              nullable: true
+              description: Employees on LinkedIn.
+            logo:
+              type: string
+              nullable: true
+        location:
+          type: string
+          nullable: true
+          description: The location as LinkedIn shows it.
+        geo_id:
+          type: string
+          nullable: true
+          description: LinkedIn's geo id of the location.
+        country:
+          type: string
+          nullable: true
+          description: Two-letter country code.
+        employment_type:
+          type: string
+          nullable: true
+          description: LinkedIn's employment type in lower case, such as `full_time`, `part_time` or `contract`.
+        work_types:
+          type: array
+          items:
+            type: string
+          description: '`on-site`, `remote` and/or `hybrid`.'
+        experience_level:
+          type: string
+          nullable: true
+          description: LinkedIn's label, such as `Mid-Senior level`.
+        standardized_title:
+          type: string
+          nullable: true
+          description: LinkedIn's standard title for the job.
+        job_functions:
+          type: array
+          items:
+            type: string
+          description: Job functions by name, such as `Sales`.
+        industries:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: LinkedIn's industry id.
+              name:
+                type: string
+        benefits:
+          type: array
+          items:
+            type: string
+        state:
+          type: string
+          nullable: true
+          description: '`LISTED` for an open posting, `CLOSED` for one that no longer takes applications.'
+        listed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the posting was last listed, in UTC.
+        original_listed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was first listed, in UTC.
+        is_reposted:
+          type: boolean
+          description: True when the posting was listed again after it first went up.
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        apply:
+          type: object
+          description: How to apply.
+          properties:
+            is_easy_apply:
+              type: boolean
+              nullable: true
+              description: True when the application goes through LinkedIn (Easy Apply).
+            is_off_linkedin:
+              type: boolean
+              nullable: true
+              description: True when the application goes to the employer's own site.
+            url:
+              type: string
+              nullable: true
+              description: Where to apply.
+        application_limit_reached:
+          type: boolean
+          nullable: true
+          description: True when the posting no longer takes applications because it reached its limit.
+    JobSearchRequest:
+      type: object
+      description: >-
+        Every field is optional. A field the endpoint does not know, or a value
+        it does not list, is a `400`.
+      properties:
+        keywords:
+          type: string
+          maxLength: 200
+          description: Words to search jobs for, as typed into LinkedIn's job search.
+          example: sales development representative
+        location:
+          type: string
+          maxLength: 200
+          description: >-
+            Where the jobs are: a LinkedIn geo id from
+            [Typeahead](/api-reference/endpoint/search/typeahead) (`103644278`)
+            or its urn (`urn:li:geo:103644278`), or a place name (`United States`),
+            which is read as LinkedIn's first match for it. Leave it out to search
+            worldwide.
+          example: United States
+        sort:
+          type: string
+          enum:
+            - relevant
+            - recent
+          default: relevant
+          description: '`recent` asks LinkedIn for the newest jobs first.'
+        posted_within:
+          type: string
+          enum:
+            - day
+            - week
+            - month
+          description: Only jobs listed within the last day, week or month.
+        experience_level:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            type: string
+            enum:
+              - internship
+              - entry_level
+              - associate
+              - mid_senior
+              - director
+              - executive
+        job_types:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items:
+            type: string
+            enum:
+              - full_time
+              - part_time
+              - contract
+              - temporary
+              - internship
+              - volunteer
+              - other
+        work_types:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: string
+            enum:
+              - on-site
+              - remote
+              - hybrid
+        company:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+          description: >-
+            Only jobs at these companies. Each value is a numeric LinkedIn company
+            id (`1028`), `urn:li:company:<id>`, a company link
+            (`https://www.linkedin.com/company/oracle/`) or the slug alone. A link
+            or slug is looked up first, so one request takes at most 5 of them;
+            ids are not limited.
+          example:
+            - '1028'
+        industry:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: integer
+            minimum: 1
+          description: >-
+            Only jobs in these industries, by LinkedIn industry id (from
+            [Typeahead](/api-reference/endpoint/search/typeahead) with `type`
+            `industry`).
+          example:
+            - 4
+        easy_apply:
+          type: boolean
+          default: false
+          description: Only jobs you can apply to on LinkedIn (Easy Apply).
+        count:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 25
+          description: Jobs to return.
+        start:
+          type: integer
+          minimum: 0
+          maximum: 999
+          default: 0
+          description: >-
+            Where in the results to start. Send the `next_start` of the previous
+            response to get the next page.
+    JobSearchResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            jobs:
+              type: array
+              description: The job postings found, each once.
+              items:
+                $ref: '#/components/schemas/JobCard'
+            total:
+              type: integer
+              nullable: true
+              description: LinkedIn's count of matching jobs. Billing counts the jobs returned, not this number.
+            next_start:
+              type: integer
+              nullable: true
+              description: >-
+                Send it as `start` to get the next page. Null when there are no
+                more jobs to read; LinkedIn lists no more than 1,000 for one search.
+        meta:
+          $ref: '#/components/schemas/Meta'
+    JobCard:
+      type: object
+      description: >-
+        A job as the search results list it. For the full posting, send `id` to
+        [Enrich job posting](/api-reference/endpoint/enrich/enrich-realtime-job).
+      properties:
+        id:
+          type: string
+        urn:
+          type: string
+        title:
+          type: string
+          nullable: true
+        link:
+          type: string
+        company:
+          type: object
+          properties:
+            id:
+              type: string
+              nullable: true
+              description: The company's numeric LinkedIn id.
+            name:
+              type: string
+              nullable: true
+            link:
+              type: string
+              nullable: true
+            logo:
+              type: string
+              nullable: true
+        location:
+          type: string
+          nullable: true
+          description: The location as LinkedIn shows it, without the work type.
+        work_type:
+          type: string
+          nullable: true
+          description: '`on-site`, `remote` or `hybrid`, when LinkedIn shows it.'
+        salary:
+          type: string
+          nullable: true
+          description: The pay as LinkedIn shows it on the card, such as `$110K/yr - $130K/yr + Commission`.
+        benefits:
+          type: string
+          nullable: true
+          description: The benefits line as LinkedIn shows it on the card, such as `401(k), +4 benefits`.
+        listed_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_promoted:
+          type: boolean
+          description: True for a promoted (paid) listing.
+        is_easy_apply:
+          type: boolean
+        is_reposted:
+          type: boolean
+        is_verified:
+          type: boolean
+          description: True when LinkedIn shows the posting as verified.
+    TypeaheadRequest:
+      type: object
+      required:
+        - type
+        - keywords
+      description: A field the endpoint does not know is a `400`.
+      properties:
+        type:
+          type: string
+          enum:
+            - location
+            - industry
+            - school
+            - company
+          description: What to look up.
+        keywords:
+          type: string
+          maxLength: 100
+          description: The name, or the start of it.
+          example: Kyiv
+        count:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+          description: The most matches to return.
+    TypeaheadResponse:
+      type: object
+      description: The endpoint is free, so the response has no `meta`.
+      properties:
+        data:
+          type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: '#/components/schemas/TypeaheadHit'
+    TypeaheadHit:
+      type: object
+      properties:
+        id:
+          type: string
+          description: LinkedIn's id, the value to send in a filter.
+        urn:
+          type: string
+          description: LinkedIn's urn, ending in the id.
+        name:
+          type: string
+          nullable: true
+        subtitle:
+          type: string
+          nullable: true
+          description: The second line LinkedIn shows under the name, if any.
+        country:
+          type: string
+          nullable: true
+          description: For a location, its two-letter country code in lower case, when LinkedIn gives one.
   responses:
     Unauthorized:
       description: Missing or invalid API token.
@@ -9804,6 +11382,48 @@ components:
             status: error
             status_code: 429
             detail: Request was throttled.
+    LinkedinProfileExtrasInFlight:
+      description: >-
+        Too many requests in flight. Group, lead articles, endorsers and honors,
+        and company employee stats share one cap: at most 5 at once per API key
+        and source IP (`X-RateLimit-Scope: linkedin_profile_extras`,
+        `Retry-After: 1`). A slot frees as soon as one of your running requests
+        finishes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            status_code: 429
+            detail: Too Many Requests
+    LinkedinJobsInFlight:
+      description: >-
+        Too many requests in flight. The jobs search and job posting share one
+        cap: at most 5 at once per API key and source IP
+        (`X-RateLimit-Scope: linkedin_jobs`, `Retry-After: 1`). A slot frees as
+        soon as one of your running requests finishes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            status_code: 429
+            detail: Too Many Requests
+    LinkedinReadFailed:
+      description: >-
+        LinkedIn could not be read. The reserved amount is refunded; retry with
+        backoff.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            status_code: 500
+            detail: Try again later
+            amount: 0
   securitySchemes:
     apiKey:
       type: apiKey

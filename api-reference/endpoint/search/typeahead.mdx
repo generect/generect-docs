@@ -1,0 +1,23 @@
+---
+sidebarTitle: "Typeahead"
+openapi: post /api/v1/search/typeahead/
+---
+
+## Use Case:
+Look up LinkedIn's own id for a place, an industry, a school or a company by name, to put in a filter that takes LinkedIn ids.
+
+| `type` | Use the `id` in |
+| --- | --- |
+| `location` | `location` of [Search jobs](/api-reference/endpoint/search/realtime-jobs) |
+| `industry` | `industry` of [Search jobs](/api-reference/endpoint/search/realtime-jobs), and `author_industries` of the posts search |
+| `company` | `company` of [Search jobs](/api-reference/endpoint/search/realtime-jobs), and `author_companies` and `mentioned_companies` of the posts search |
+| `school` | LinkedIn's id of the school |
+
+## What to send
+`type` and `keywords`: the name, or the start of it, as you would type it into LinkedIn's search box. `count` sets how many matches to return: 10 by default, at most 20. Matches come in LinkedIn's order, each with its `id`, `urn`, `name`, the line LinkedIn shows under the name (`subtitle`) and, for a location, its two-letter `country` code when LinkedIn gives one.
+
+## Pricing
+Typeahead is free. So that it stays fast, it has two caps:
+
+- At most **5** typeahead requests at once per API key (`X-RateLimit-Scope: linkedin_typeahead`); see [Limits](/api-reference/limits).
+- At most **100** new words an hour per account. A word looked up before answers from the cache and does not count. Past the cap, a new word returns `429`, with `Retry-After` set to the seconds left until the top of the hour; words looked up before keep answering.

@@ -1,0 +1,21 @@
+---
+sidebarTitle: "Articles"
+openapi: post /api/v1/enrich/realtime/lead/articles/
+---
+
+## Use Case:
+Get the articles a lead published on LinkedIn, newest first: title, link, publication date, cover image, the newsletter each came out in and, on request, the full text.
+
+## What to send
+`linkedin_url` takes a profile link, the public identifier alone (`jordan-ellis`) or a LinkedIn profile id (`ACoAA…`). `count` sets how many of the newest articles to return: 10 by default, at most 50. Send `"with_text": true` to add each article's full text, as plain text, in `text`.
+
+`total` is how many articles the lead has published, so you can tell whether there are more than you asked for. Each article carries `post_urn`, the feed post that announced it: send it as `linkedin_url` to `POST /api/v1/enrich/realtime/post/` for the people who reacted to the article and its comments.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit per started 10 articles returned: 1 to 10 articles cost one credit, 11 to 20 cost two. A lead with no articles is free, and so is a lead that does not exist (`400`); a `500` is refunded. One credit is one billable result at this endpoint's price.
+
+The most `count` could cost is reserved when the request starts, and what was not returned is released when it finishes.
+
+At most 5 requests to the group, lead articles, endorsers and honors, and company employee stats endpoints run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>

@@ -43,6 +43,7 @@ Every API response reports exactly what it cost in `meta.amount_charged` (USD), 
 - **Database (cached) count** endpoints (`POST /search/database/*/count/`) — a cached count, no charge.
 - **Thin database search rows**: `POST /search/database/leads/` and `POST /search/database/companies/` with `"detail": "thin"` return who, what role, where and which company at \$0, up to a daily quota per account (currently 2,000 rows per UTC day, reported in `meta.free_tier`). A spent quota is refused with `429` until 00:00 UTC, never billed. Thin rows have no LinkedIn URL, domain or contacts; pay only for the rows you take further. Accounts on a custom API contract are priced by their contract. See [Search database leads](/api-reference/endpoint/search/database-leads).
 - **Preview count** (`POST /preview/leads/count/`) — sizing a Preview audience is free, always.
+- **Typeahead** (`POST /search/typeahead/`) — looking up LinkedIn ids for a place, industry, school or company is free, up to 100 new words an hour per account. See [Typeahead](/api-reference/endpoint/search/typeahead).
 - **Preview in the Generect web app** — the \$0.002 Preview price applies to API calls only.
 - **Account, status, and webhook** endpoints.
 - **Not-found results** on enrich, phone, and email find (see below).
@@ -80,7 +81,7 @@ The exact sequence, so production behavior is predictable:
 1. Credits are **reserved up front** when a request or bulk job is accepted — anything already accepted **runs to completion** and is never interrupted mid-flight.
 2. A submitted bulk job keeps processing even if your balance reaches $0 afterwards — its cost was reserved at submit time.
 3. **New** billable requests are rejected with `402` and `"Insufficient funds in the account."` (standard [error envelope](/api-reference/errors)) until you top up.
-4. Free endpoints (database counts, thin database search within the daily quota, `POST /preview/leads/count/`, account, status polling, webhooks) keep working at \$0.
+4. Free endpoints (database counts, thin database search within the daily quota, `POST /preview/leads/count/`, `POST /search/typeahead/`, account, status polling, webhooks) keep working at \$0.
 
 Enable [Auto Top-Up](/billing/managing-billing) to make this state unreachable in production.
 

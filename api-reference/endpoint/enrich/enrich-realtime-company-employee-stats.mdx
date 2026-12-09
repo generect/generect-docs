@@ -1,0 +1,20 @@
+---
+sidebarTitle: "Employee stats"
+openapi: post /api/v1/enrich/realtime/company/employee-stats/
+---
+
+## Use Case:
+Size up a company's people the way its "People" tab on LinkedIn does: how many people on LinkedIn work there now, where they live, where they studied, what they do, their skills and what they studied, each with a count.
+
+## What to send
+`company` takes a numeric LinkedIn company id (`1028`), `urn:li:company:<id>`, a company link (`https://www.linkedin.com/company/oracle/`) or the slug alone (`oracle`). A link or slug is looked up first; one that names no company returns `400`.
+
+## What comes back
+`total_employees` is how many people on LinkedIn work at the company now. `locations`, `schools`, `functions`, `skills` and `fields_of_study` are the lists the People tab shows, each value with LinkedIn's `id` for it, its `name` and its `count` of employees. A location's `id` is a LinkedIn geo id, the kind [Search jobs](/api-reference/endpoint/search/realtime-jobs) takes as `location`. One person can count under several values, so the counts of a list need not add up to `total_employees`.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit per company. A company with nobody on LinkedIn is free, and so is a numeric id no company has: either comes back with no employees at no charge. A link or slug that names no company returns `400`, also free. A `500` is refunded. One credit is one billable result at this endpoint's price.
+
+At most 5 requests to the group, lead articles, endorsers and honors, and company employee stats endpoints run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>

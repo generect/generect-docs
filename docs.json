@@ -114,6 +114,7 @@
                 "icon": "building",
                 "pages": [
                   "api-reference/endpoint/enrich/enrich-realtime-company",
+                  "api-reference/endpoint/enrich/enrich-realtime-company-employee-stats",
                   "api-reference/endpoint/enrich/enrich-database-company",
                   "api-reference/endpoint/enrich/enrich-realtime-companies-bulk",
                   "api-reference/endpoint/enrich/enrich-database-companies-bulk",
@@ -121,10 +122,27 @@
                 ]
               },
               {
+                "group": "Groups",
+                "icon": "users",
+                "pages": [
+                  "api-reference/endpoint/enrich/enrich-realtime-group"
+                ]
+              },
+              {
+                "group": "Jobs",
+                "icon": "briefcase",
+                "pages": [
+                  "api-reference/endpoint/enrich/enrich-realtime-job"
+                ]
+              },
+              {
                 "group": "Leads",
                 "icon": "user",
                 "pages": [
                   "api-reference/endpoint/enrich/enrich-realtime-lead",
+                  "api-reference/endpoint/enrich/enrich-realtime-lead-articles",
+                  "api-reference/endpoint/enrich/enrich-realtime-lead-endorsers",
+                  "api-reference/endpoint/enrich/enrich-realtime-lead-honors",
                   "api-reference/endpoint/enrich/enrich-database-lead",
                   "api-reference/endpoint/enrich/enrich-realtime-leads-bulk",
                   "api-reference/endpoint/enrich/enrich-database-leads-bulk",
@@ -147,6 +165,14 @@
                   "api-reference/endpoint/search/technologies"
                 ]
               },
+              {
+                "group": "Jobs",
+                "icon": "briefcase",
+                "pages": [
+                  "api-reference/endpoint/search/realtime-jobs"
+                ]
+              },
+              "api-reference/endpoint/search/typeahead",
               {
                 "group": "Leads",
                 "icon": "user",

@@ -1,0 +1,24 @@
+---
+sidebarTitle: "Endorsers"
+openapi: post /api/v1/enrich/realtime/lead/endorsers/
+---
+
+## Use Case:
+See who vouches for a lead: the lead's skills with how many people endorsed each, and the people who endorsed them, each with the skills they endorsed.
+
+## What to send
+`linkedin_url` takes a profile link, the public identifier alone (`jordan-ellis`) or a LinkedIn profile id (`ACoAA…`). `count` sets how many endorsers to return: 20 by default, at most 200.
+
+## How the list is built
+`skills` lists every skill on the profile in the profile's own order, the skills the lead pinned first, each with its endorsement count. It comes back even when nobody endorsed the lead.
+
+`endorsers` is collected skill by skill in that order until `count` people are found. A person who endorsed several of those skills is listed once, with each of them in `skills`. A lead whose endorsers are spread over many skills can come back with fewer than `count` people. If the endorsers of one skill cannot be read, that skill is left out of the list; if none can be read, the request returns `500`.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit per started 20 endorsers returned: 1 to 20 endorsers cost one credit, 21 to 40 cost two. A lead nobody endorsed is free, skills included, and so is a lead that does not exist (`400`); a `500` is refunded. One credit is one billable result at this endpoint's price.
+
+The most `count` could cost is reserved when the request starts, and what was not returned is released when it finishes.
+
+At most 5 requests to the group, lead articles, endorsers and honors, and company employee stats endpoints run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>

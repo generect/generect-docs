@@ -1,0 +1,25 @@
+---
+sidebarTitle: "Real-time"
+openapi: post /api/v1/enrich/realtime/job/
+---
+
+## Use Case:
+Get one LinkedIn job posting in full: the description, the employer, location and work type, experience level, job functions and industries, benefits, whether it is still open, when it was listed and how to apply.
+
+## What to send
+`job` takes a job link (`https://www.linkedin.com/jobs/view/4471772879/`), any LinkedIn jobs link with `currentJobId=<id>` in it, `urn:li:jobPosting:<id>`, or the numeric id, such as the `id` of a [Search jobs](/api-reference/endpoint/search/realtime-jobs) result.
+
+## What comes back
+- `state` is `LISTED` while the posting is open and `CLOSED` once it no longer takes applications; a closed posting is still returned.
+- `listed_at` is when the posting was last listed and `original_listed_at` when it first went up; `is_reposted` is true when they differ.
+- `apply` says whether the application goes through LinkedIn (Easy Apply) or to the employer's own site, with the link to apply.
+- `company` holds only `name` when the employer has no LinkedIn page.
+
+A field LinkedIn does not show for the posting comes back as `null`, and a list as empty.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit per job posting. A job that does not exist is free (`400`), and a `500` is refunded. One credit is one billable result at this endpoint's price.
+
+At most 5 jobs requests (this endpoint and the jobs search together) run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>
