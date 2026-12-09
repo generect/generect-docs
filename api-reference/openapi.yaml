@@ -11087,8 +11087,9 @@ components:
           description: >-
             Where the jobs are: a LinkedIn geo id from
             [Typeahead](/api-reference/endpoint/search/typeahead) (`103644278`)
-            or its urn (`urn:li:geo:103644278`), or a place name (`United States`),
-            which is read as LinkedIn's first match for it. Leave it out to search
+            or its urn (`urn:li:geo:103644278`, or `urn:li:fsd_geo:103644278` as
+            Typeahead returns it), or a place name (`United States`), which is
+            read as LinkedIn's first match for it. Leave it out to search
             worldwide.
           example: United States
         sort:
