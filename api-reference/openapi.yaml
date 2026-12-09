@@ -4533,7 +4533,7 @@ paths:
                       endorsements: 17
                       urn: urn:li:fsd_skill:(ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9,3)
                     - name: Public Speaking
-                      endorsements: 0
+                      endorsements: null
                       urn: urn:li:fsd_skill:(ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9,27)
                   endorsers:
                     - name: Sam Rivera
@@ -10604,7 +10604,10 @@ components:
           properties:
             skills:
               type: array
-              description: The lead's skills in the profile's own order, pinned skills first, each with its endorsement count.
+              description: >-
+                The skills somebody endorsed, in the profile's own order, pinned
+                skills first, each with its endorsement count. A skill nobody
+                endorsed is not listed.
               items:
                 $ref: '#/components/schemas/LeadSkill'
             endorsers:
@@ -10626,7 +10629,12 @@ components:
           nullable: true
         endorsements:
           type: integer
-          description: How many people endorsed the skill.
+          nullable: true
+          description: >-
+            How many people endorsed the skill. Where LinkedIn shows a line like
+            "Endorsed by 2 colleagues at Clay" in place of the count, it is taken
+            from the skill's list of endorsers when that list is read, and is
+            `null` when the request stopped before reaching the skill.
         urn:
           type: string
           description: The skill's LinkedIn urn on this profile.
