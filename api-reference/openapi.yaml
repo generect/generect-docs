@@ -11176,7 +11176,8 @@ components:
           description: >-
             Only jobs in these industries, by LinkedIn industry id (from
             [Typeahead](/api-reference/endpoint/search/typeahead) with `type`
-            `industry`).
+            `industry`). Typeahead gives the id as a string (`"4"`); send it as
+            it is or as a number.
           example:
             - 4
         easy_apply:
@@ -11323,7 +11324,10 @@ components:
       properties:
         id:
           type: string
-          description: LinkedIn's id, the value to send in a filter.
+          description: >-
+            LinkedIn's id, the value to send in a filter. A filter that takes
+            numbers, such as `industry` of Search jobs, accepts it as it is or
+            as a number.
         urn:
           type: string
           description: LinkedIn's urn, ending in the id.
