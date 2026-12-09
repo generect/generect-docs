@@ -12,7 +12,7 @@ These are the per-result prices every account starts on (see [Spend & Save tiers
 
 | Operation | Endpoints | Price (USD) | Billed |
 | --- | --- | --- | --- |
-| Real-time search & enrich | `POST /search/realtime/*`, `POST /enrich/realtime/*` | **$0.04** | per returned result |
+| Real-time search & enrich | `POST /search/realtime/*`, `POST /enrich/realtime/*` | **$0.04** | per returned result, or per started batch of results where the endpoint's **Pricing** section says so |
 | Database (cached) search & enrich | `POST /search/database/*`, `POST /enrich/database/*` | **$0.02** | per returned result (thin lead and company search rows are free, see below) |
 | Email Finder | `POST /email/find/` (+ `/bulk/`) | **$0.02** | per **valid** email found |
 | Email Validation | `POST /email/validate/` | **$0.005** | per email checked |
@@ -56,7 +56,7 @@ You are not billed for results we don't return:
 | Operation | If nothing is found |
 | --- | --- |
 | Enrich lead / company | **Not charged** — the reserved amount is refunded automatically |
-| Search (database or real-time) | Billed **per returned row** — zero rows costs $0. Thin database rows are free up to the daily quota |
+| Search (database or real-time) | Billed **per returned row**, or per started batch of rows where the endpoint's **Pricing** section says so — zero rows costs $0. Thin database rows are free up to the daily quota |
 | Email Finder | Charged **only for valid emails found** |
 | Phone Finder | Charged **only for phones found** |
 | Email Validation | Charged **per email checked** — a verdict (valid, risky, catch-all, invalid) is the result you paid for |
