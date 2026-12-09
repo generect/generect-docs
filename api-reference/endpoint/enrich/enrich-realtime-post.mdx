@@ -1,0 +1,30 @@
+---
+sidebarTitle: "Real-time"
+openapi: post /api/v1/enrich/realtime/post/
+---
+
+## Use Case:
+Get the people and data behind one LinkedIn post: who reacted to it, its comments, the post itself and who reposted it. Pass the `share_link` of a post from [lead enrich](/api-reference/endpoint/enrich/enrich-realtime-lead), [company enrich](/api-reference/endpoint/enrich/enrich-realtime-company) or the [posts search](/api-reference/endpoint/search/realtime-posts).
+
+## Which post
+`linkedin_url` takes the post's `share_link`, a `linkedin.com/feed/update/…` link, a `lnkd.in/p/…` short link (LinkedIn's "Copy link to post"), an `urn:li:activity:…`, `urn:li:ugcPost:…` or `urn:li:share:…` urn, or the numeric activity id.
+
+## Sections
+
+| Flag | Default | Returns | Cost |
+| --- | --- | --- | --- |
+| `likers` | on | People who reacted to the post, with their reaction, up to `likers_limit_by` (default 100, at most 1,000) | 1 credit per started 100 likers |
+| `comments` | on | The first 20 comments, each followed by the replies LinkedIn sends along with it | 1 credit |
+| `details` | off | The post itself, in the shape of a posts search result: text, author, exact publication time, reactions by type, images, attached document, mentions | 1 credit |
+| `reposts` | off | Who reposted the post, up to `reposts_limit_by` (default 100, at most 500), with the reposter's own text when there is one | 1 credit per started 100 reposts |
+
+<Note>`likers` and `comments` are on unless you turn them off, so a request with only `linkedin_url` returns both and is billed for both. For the post alone, send `"likers": false, "comments": false, "details": true`.</Note>
+
+The response holds only the sections you asked for. A section that could not be read comes back as `null`, and a section with nothing in it as an empty list. If no section could be read at all, a post that was removed or is not visible returns `400` "Post is not available", and any other failure returns `500`.
+
+## Pricing
+This is a billable endpoint — you are charged for each section that comes back with data, at the costs above. A section that comes back empty or `null` is free, and so is a post that is not available; a `500` is refunded. One credit is one billable result at this endpoint's price, so the post with up to 100 reposts costs two results.
+
+The most the request could cost (every section you asked for, at its limit) is reserved when it starts, and what was not returned is released when it finishes.
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>

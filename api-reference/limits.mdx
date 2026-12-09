@@ -17,6 +17,10 @@ There is no monthly request quota. What you can run is bounded by your account b
 
 - [Lead enrichment](/api-reference/endpoint/enrich/enrich-realtime-lead) — `POST /enrich/*/lead/`: 500 requests
 
+- [LinkedIn posts search](/api-reference/endpoint/search/realtime-posts) — `POST /search/realtime/posts/`: 5 requests (`X-RateLimit-Scope: linkedin_posts`)
+
+- [Post enrichment](/api-reference/endpoint/enrich/enrich-realtime-post) with `details` or `reposts` — `POST /enrich/realtime/post/`: 10 requests (`X-RateLimit-Scope: linkedin_post_sections`)
+
 - [Preview](/api-reference/endpoint/preview/preview-leads) — `POST /preview/leads/` and `POST /preview/leads/count/`: 100 requests
 
 ## Recommended timeouts
@@ -41,7 +45,7 @@ Limits are enforced per **API token + source IP**, per operation type. Exceeding
 - **Bulk jobs** (enrich bulk, email find bulk, phone find bulk): up to **50 items** per request; a larger array is rejected with `400`.
 - **`POST /email/validate/`** has no fixed array cap, but it is a synchronous endpoint — response time grows with batch size. Keep batches to **~50 emails** per request and parallelize, matching the bulk-endpoint convention.
 
-Responses do not currently include `X-RateLimit-*` or `Retry-After` headers — on a `429`, apply exponential backoff (see [Errors](/api-reference/errors)).
+Responses from a capped endpoint carry `X-RateLimit-Limit` (how many requests you may have in flight at once), `X-RateLimit-Remaining` (free slots when the response left) and `X-RateLimit-Scope` (which cap applied). A `429` for a parallel-request cap adds `Retry-After: 1`: a slot frees as soon as one of your running requests finishes. Beyond that, apply exponential backoff (see [Errors](/api-reference/errors)).
 
 ## Capacity limits on live data
 

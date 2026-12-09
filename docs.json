@@ -130,6 +130,13 @@
                   "api-reference/endpoint/enrich/enrich-database-leads-bulk",
                   "api-reference/endpoint/enrich/get-leads-bulk"
                 ]
+              },
+              {
+                "group": "Posts",
+                "icon": "newspaper",
+                "pages": [
+                  "api-reference/endpoint/enrich/enrich-realtime-post"
+                ]
               }
             ]
           },
@@ -172,6 +179,13 @@
                   "api-reference/endpoint/search/realtime-company-leads",
                   "api-reference/endpoint/search/database-company-leads",
                   "api-reference/endpoint/search/count-database-company-leads"
+                ]
+              },
+              {
+                "group": "Posts",
+                "icon": "newspaper",
+                "pages": [
+                  "api-reference/endpoint/search/realtime-posts"
                 ]
               }
             ]

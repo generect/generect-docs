@@ -4795,6 +4795,210 @@ paths:
                   source: company_by_link
                 meta:
                   amount_charged: 0.04
+  /api/v1/enrich/realtime/post/:
+    post:
+      tags:
+        - 6. Enrich
+      summary: Enrich post
+      description: >-
+        The people and data behind one LinkedIn post: who reacted to it
+        (`likers`), its comments (`comments`), the post itself (`details`) and who
+        reposted it (`reposts`). `likers` and `comments` are on unless you turn
+        them off; `details` and `reposts` are off unless you turn them on. Each
+        section is billed only when it comes back with data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostEnrichRequest'
+            examples:
+              Likers and comments (the defaults):
+                value:
+                  linkedin_url: https://www.linkedin.com/posts/jordan-ellis_cold-email-activity-7536068368144717447-Qx2b
+              The post and its reposts:
+                value:
+                  linkedin_url: urn:li:activity:7536068368144717447
+                  likers: false
+                  comments: false
+                  details: true
+                  reposts: true
+                  reposts_limit_by: 200
+              The post alone:
+                value:
+                  linkedin_url: urn:li:activity:7536068368144717447
+                  likers: false
+                  comments: false
+                  details: true
+              Up to 500 likers, from a short link:
+                value:
+                  linkedin_url: https://lnkd.in/p/eXaMpLe1
+                  comments: false
+                  likers_limit_by: 500
+      responses:
+        '400':
+          description: >-
+            Validation error, or a post that is not available (removed, or not
+            visible). A post that is not available is not charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Not a post link:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"linkedin_url": ["a post link (share_link or lnkd.in/p/ link) or urn:li:activity:<id> is required"]}
+                No section asked for:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"fields": ["at least one of likers, comments, details, reposts must be true"]}
+                Post is not available:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: Post is not available
+                    activity_urn: urn:li:activity:7536068368144717447
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          description: >-
+            Too many requests in flight. A request that asks for `details` or
+            `reposts` also holds one of 10 slots per API key and source IP
+            (`X-RateLimit-Scope: linkedin_post_sections`); a slot frees as soon
+            as one of your running requests finishes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 429
+                detail: Too Many Requests
+        '500':
+          description: >-
+            No section could be read from LinkedIn. The reserved amount is
+            refunded; retry with backoff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 500
+                detail: Try again later
+                amount: 0
+        '200':
+          description: The sections you asked for
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostEnrichResponse'
+              examples:
+                Likers and comments:
+                  value:
+                    data:
+                      likers:
+                        - name: Sam Rivera
+                          link: https://www.linkedin.com/in/sam-rivera
+                          title: Founder at Northwind Labs
+                          reaction_type: INTEREST
+                        - name: Avery Chen
+                          link: https://www.linkedin.com/in/avery-chen
+                          title: SDR Team Lead at Fabrikam
+                          reaction_type: LIKE
+                      comments:
+                        - urn: urn:li:comment:(activity:7536068368144717447,7536079912345678912)
+                          parent_urn: null
+                          author_name: Avery Chen
+                          author_link: https://www.linkedin.com/in/avery-chen
+                          author_title: SDR Team Lead at Fabrikam
+                          count_likes: 12
+                          count_replies: 1
+                          text: Page 7 is the one every SDR team should print out.
+                          is_reply: false
+                        - urn: urn:li:comment:(activity:7536068368144717447,7536081234567890123)
+                          parent_urn: urn:li:comment:(activity:7536068368144717447,7536079912345678912)
+                          author_name: Jordan Ellis
+                          author_link: https://www.linkedin.com/in/jordan-ellis
+                          author_title: Head of Sales at Contoso
+                          count_likes: 3
+                          count_replies: null
+                          text: Thank you, Avery. That page took the longest.
+                          is_reply: true
+                    meta:
+                      amount_charged: 0.08
+                The post and its reposts:
+                  value:
+                    data:
+                      details:
+                        urn: urn:li:activity:7536068368144717447
+                        link_to_post: https://www.linkedin.com/feed/update/urn:li:activity:7536068368144717447/
+                        share_link: https://www.linkedin.com/posts/jordan-ellis_cold-email-activity-7536068368144717447-Qx2b
+                        posted_at: '2026-12-08T14:05:12.345000Z'
+                        posted_time_ago: 21h
+                        author:
+                          type: person
+                          name: Jordan Ellis
+                          headline: Head of Sales at Contoso
+                          link: https://www.linkedin.com/in/jordan-ellis
+                          id: ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9
+                          public_identifier: jordan-ellis
+                        author_name: Jordan Ellis
+                        author_link: https://www.linkedin.com/in/jordan-ellis
+                        text: We rewrote our cold email from scratch this quarter. Here is the teardown, page by page.
+                        count_likes: 243
+                        count_comments: 188
+                        count_re_post: 17
+                        reactions_by_type:
+                          like: 209
+                          insightful: 16
+                          celebrate: 7
+                          love: 6
+                          support: 5
+                        images: []
+                        pictures: null
+                        video: null
+                        link: null
+                        document:
+                          title: Cold email teardown
+                          page_count: 12
+                          url: https://media.licdn.com/dms/document/pl/v2/D4E1FAQExample/feedshare-document-pdf-analyzed/0/1
+                          url_expires_at: 1796000000000
+                        mentions: []
+                        comments: null
+                        is_empty_repost: false
+                        re_post: null
+                      reposts:
+                        - reposter:
+                            name: Sam Rivera
+                            headline: Founder at Northwind Labs
+                            link: https://www.linkedin.com/in/sam-rivera
+                            id: ACoAABx7Hk2BqR4tN8mW1vZ3cY6pL9sD0fG5hJ2
+                            public_identifier: sam-rivera
+                          urn: urn:li:activity:7536339668548646997
+                          link_to_post: https://www.linkedin.com/feed/update/urn:li:activity:7536339668548646997/
+                          posted_at: '2026-12-09T08:03:15.402000Z'
+                          text: The most useful thing I read this week.
+                        - reposter:
+                            name: Avery Chen
+                            headline: null
+                            link: https://www.linkedin.com/in/avery-chen
+                            id: ACoAACm3Rt8WzQ1vB6nK4xY7dP2sL5fH9gJ0kM3
+                            public_identifier: avery-chen
+                          urn: urn:li:activity:7536102994077894222
+                          link_to_post: https://www.linkedin.com/feed/update/urn:li:activity:7536102994077894222/
+                          posted_at: '2026-12-08T16:22:47.811000Z'
+                          text: null
+                    meta:
+                      amount_charged: 0.08
   /api/v1/enrich/database/leads/bulk/:
     post:
       tags:
@@ -6403,6 +6607,174 @@ paths:
               example:
                 data:
                   results_count: 1240
+                meta:
+                  amount_charged: 0.04
+  /api/v1/search/realtime/posts/:
+    post:
+      tags:
+        - 9. Search
+      summary: Search LinkedIn posts
+      description: >-
+        Search LinkedIn posts the way the "Posts" tab of LinkedIn search does: by
+        keywords, author, company page, mention, date, content type, author job
+        title and author industry. Billed 1 credit per started 25 posts returned;
+        nothing found is free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostSearchRequest'
+            examples:
+              By keywords, newest first:
+                value:
+                  keywords: cold email
+                  sort: recent
+                  date_posted: past-week
+                  count: 25
+              Next page:
+                value:
+                  keywords: cold email
+                  sort: recent
+                  date_posted: past-week
+                  count: 25
+                  start: 25
+              Posts by one person:
+                value:
+                  authors:
+                    - https://www.linkedin.com/in/jordan-ellis
+                  count: 10
+              A company page's videos:
+                value:
+                  author_companies:
+                    - '1035'
+                  content_type: videos
+              Posts that mention a company:
+                value:
+                  mentioned_companies:
+                    - https://www.linkedin.com/company/microsoft/
+                  date_posted: past-24h
+              By author job title and industry:
+                value:
+                  keywords: AI agents
+                  author_job_title: CEO
+                  author_industries:
+                    - 4
+                  sort: recent
+      responses:
+        '400':
+          description: >-
+            Validation error, or a filter that names a profile or company that
+            does not exist. Neither is charged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Nothing to search for:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"keywords": ["keywords, or at least one of authors / author_companies / mentioned / mentioned_companies"]}
+                More than 5 links:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"authors": ["at most 5 profile or company links in one request across authors, mentioned, author_companies and mentioned_companies; ACoAA… profile ids and numeric company ids are not limited"]}
+                Filter names nobody:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: A filter names a profile or company that does not exist
+                    input: https://www.linkedin.com/in/no-such-person-here
+                    amount: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          description: >-
+            Too many posts searches in flight: at most 5 at once per API key and
+            source IP. The response carries `X-RateLimit-Scope: linkedin_posts`
+            and `Retry-After: 1`; a slot frees as soon as one of your running
+            searches finishes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 429
+                detail: Too Many Requests
+        '500':
+          description: >-
+            LinkedIn could not be read. The reserved amount is refunded; retry
+            with backoff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: error
+                status_code: 500
+                detail: Try again later
+                amount: 0
+        '200':
+          description: Posts, newest first with `sort` `recent`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostSearchResponse'
+              example:
+                data:
+                  posts:
+                    - urn: urn:li:activity:7536068368144717447
+                      link_to_post: https://www.linkedin.com/feed/update/urn:li:activity:7536068368144717447/
+                      share_link: https://www.linkedin.com/posts/jordan-ellis_cold-email-activity-7536068368144717447-Qx2b
+                      posted_at: '2026-12-08T14:05:12.345000Z'
+                      posted_time_ago: 21h
+                      author:
+                        type: person
+                        name: Jordan Ellis
+                        headline: Head of Sales at Contoso
+                        link: https://www.linkedin.com/in/jordan-ellis
+                        id: ACoAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9
+                        public_identifier: jordan-ellis
+                      author_name: Jordan Ellis
+                      author_link: https://www.linkedin.com/in/jordan-ellis
+                      text: We rewrote our cold email from scratch this quarter. Here is the teardown, page by page.
+                      count_likes: 243
+                      count_comments: 188
+                      count_re_post: 17
+                      reactions_by_type:
+                        like: 209
+                        insightful: 16
+                        celebrate: 7
+                        love: 6
+                        support: 5
+                      images: []
+                      pictures: null
+                      video: null
+                      link: null
+                      document:
+                        title: Cold email teardown
+                        page_count: 12
+                        url: https://media.licdn.com/dms/document/pl/v2/D4E1FAQExample/feedshare-document-pdf-analyzed/0/1
+                        url_expires_at: 1796000000000
+                      mentions:
+                        - type: person
+                          name: Sam Rivera
+                          link: https://www.linkedin.com/in/sam-rivera
+                        - type: company
+                          name: Contoso
+                          link: https://www.linkedin.com/company/contoso/
+                      comments: null
+                      is_empty_repost: false
+                      re_post: null
+                  total_estimate: 412
+                  next_start: 25
                 meta:
                   amount_charged: 0.04
   /api/v1/search/realtime/companies/:
@@ -9435,6 +9807,530 @@ components:
         author_title: CEO at Microsoft
         count_likes: 12
         text: Congratulations to the whole team, well deserved.
+    PostSearchRequest:
+      type: object
+      description: >-
+        Send `keywords`, or at least one of `authors`, `author_companies`,
+        `mentioned` and `mentioned_companies`. The other fields narrow the
+        search. A field the endpoint does not know is a `400`.
+      properties:
+        keywords:
+          type: string
+          maxLength: 200
+          description: Words to search posts for, as typed into LinkedIn search.
+          example: cold email
+        sort:
+          type: string
+          enum:
+            - relevance
+            - recent
+          default: relevance
+          description: >-
+            `relevance` is LinkedIn's own ranking, and it can change from one
+            call to the next. `recent` is newest first, the stable order to page
+            through with `start`.
+        date_posted:
+          type: string
+          enum:
+            - past-24h
+            - past-week
+            - past-month
+          description: Only posts published within this window.
+        content_type:
+          type: string
+          enum:
+            - videos
+            - photos
+            - jobs
+            - live_videos
+            - documents
+            - collaborative_articles
+          description: >-
+            Only posts of this kind. `documents` are posts with an attached
+            document, such as a carousel.
+        authors:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+          description: >-
+            Posts written by these people. Each value is a profile link
+            (`https://www.linkedin.com/in/jordan-ellis`), the public identifier
+            alone (`jordan-ellis`) or a LinkedIn profile id (`ACoAA…`).
+          example:
+            - https://www.linkedin.com/in/jordan-ellis
+        author_companies:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+          description: >-
+            Posts published by these company pages. Each value is a numeric
+            LinkedIn company id (`1035`), a company link
+            (`https://www.linkedin.com/company/microsoft/`) or the slug alone
+            (`microsoft`).
+          example:
+            - '1035'
+        mentioned:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+          description: Posts that mention these people. The values are the same as in `authors`.
+        mentioned_companies:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+          description: Posts that mention these companies. The values are the same as in `author_companies`.
+        author_job_title:
+          type: string
+          maxLength: 100
+          description: Only posts whose author holds this job title.
+          example: CEO
+        author_industries:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: integer
+            minimum: 1
+          description: >-
+            Only posts whose author works in these industries, by LinkedIn
+            industry id: `4` is Software Development, `96` is IT Services and IT
+            Consulting.
+          example:
+            - 4
+        count:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 10
+          description: Posts to return.
+        start:
+          type: integer
+          minimum: 0
+          maximum: 999
+          default: 0
+          description: >-
+            Where in the results to start. Send the `next_start` of the previous
+            response to get the next page.
+    PostSearchResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            posts:
+              type: array
+              description: >-
+                The posts found, each once. There can be fewer than `count` even
+                when `next_start` is set.
+              items:
+                $ref: '#/components/schemas/Post'
+            total_estimate:
+              type: integer
+              nullable: true
+              description: >-
+                LinkedIn's estimate of how many posts match. It moves between
+                calls, is not a count of what you can page through, and is not
+                billed on.
+            next_start:
+              type: integer
+              nullable: true
+              description: >-
+                Send it as `start` to get the next page. Null when there are no
+                more posts to read.
+        meta:
+          $ref: '#/components/schemas/Meta'
+    PostEnrichRequest:
+      type: object
+      required:
+        - linkedin_url
+      description: >-
+        One post and the sections to return. At least one section must be on.
+        A field the endpoint does not know is a `400`.
+      properties:
+        linkedin_url:
+          type: string
+          description: >-
+            The post: its `share_link` (as lead enrich, company enrich and the
+            posts search return it), a `https://www.linkedin.com/feed/update/…`
+            link, a `https://lnkd.in/p/…` short link (LinkedIn's "Copy link to
+            post"), an `urn:li:activity:<id>`, `urn:li:ugcPost:<id>` or
+            `urn:li:share:<id>` urn, or the numeric activity id.
+          example: https://www.linkedin.com/posts/jordan-ellis_cold-email-activity-7536068368144717447-Qx2b
+        likers:
+          type: boolean
+          default: true
+          description: >-
+            People who reacted to the post, up to `likers_limit_by`. 1 credit per
+            started 100 likers returned.
+        likers_limit_by:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+          description: The most likers to return.
+        comments:
+          type: boolean
+          default: true
+          description: >-
+            The post's first 20 comments, with the replies LinkedIn sends along
+            with them. 1 credit when any comment comes back.
+        details:
+          type: boolean
+          default: false
+          description: The post itself, in the same shape as a posts search result. 1 credit.
+        reposts:
+          type: boolean
+          default: false
+          description: >-
+            Who reposted the post, up to `reposts_limit_by`. 1 credit per started
+            100 reposts returned.
+        reposts_limit_by:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+          description: The most reposts to return.
+    PostEnrichResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          description: >-
+            Only the sections the request asked for. A section that could not be
+            read is null and is not charged; a section with nothing in it is an
+            empty list and is not charged either.
+          properties:
+            likers:
+              type: array
+              nullable: true
+              items:
+                $ref: '#/components/schemas/PostLiker'
+            comments:
+              type: array
+              nullable: true
+              description: >-
+                Top-level comments, each followed by the replies LinkedIn sent
+                with it (`is_reply: true`, `parent_urn` naming the comment it
+                answers). Replies do not count toward the 20.
+              items:
+                $ref: '#/components/schemas/PostComment'
+            details:
+              type: object
+              nullable: true
+              description: The post itself, in the shape of a posts search result (`Post`).
+              allOf:
+                - $ref: '#/components/schemas/PostBase'
+                - properties:
+                    re_post:
+                      $ref: '#/components/schemas/RepostedPost'
+            reposts:
+              type: array
+              nullable: true
+              items:
+                $ref: '#/components/schemas/PostRepost'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    PostBase:
+      description: >-
+        The fields of a LinkedIn post. The first block is the same as an item of
+        a lead's or a company's `posts` (`ActivityPost`), so both parse the same way; the rest is added here. Any field is null
+        when LinkedIn does not show it.
+      properties:
+        urn:
+          type: string
+          nullable: true
+          description: >-
+            The post's `urn:li:activity:<id>`. Send it as `linkedin_url` to the
+            post enrich endpoint for the post's likers, comments and reposts.
+        link_to_post:
+          type: string
+          nullable: true
+          description: The post's `https://www.linkedin.com/feed/update/<urn>/` link.
+        share_link:
+          type: string
+          nullable: true
+          description: Permalink of the post (`https://www.linkedin.com/posts/…`), without the query string.
+        posted_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the post was published, exact to the millisecond, in UTC.
+        posted_time_ago:
+          type: string
+          nullable: true
+          description: How long ago it was posted, as LinkedIn shows it (`21h`, `2d`, `3w`).
+        author:
+          $ref: '#/components/schemas/PostAuthor'
+        author_name:
+          type: string
+          nullable: true
+          description: The same as `author.name`.
+        author_link:
+          type: string
+          nullable: true
+          description: The same as `author.link`.
+        text:
+          type: string
+          nullable: true
+          description: Text of the post. Null when it has none.
+        count_likes:
+          type: integer
+          nullable: true
+          description: Reactions (likes) on the post.
+        count_comments:
+          type: integer
+          nullable: true
+          description: Comments on the post, replies included.
+        count_re_post:
+          type: integer
+          nullable: true
+          description: Reposts of the post.
+        reactions_by_type:
+          type: object
+          description: >-
+            Reactions by type: `like`, `celebrate`, `love`, `insightful`,
+            `support`, `funny`, `curious`. A type nobody used is left out.
+          additionalProperties:
+            type: integer
+        images:
+          type: array
+          description: Every picture of the post, at the largest size LinkedIn has.
+          items:
+            type: string
+        pictures:
+          type: array
+          nullable: true
+          description: >-
+            The same pictures in the shape lead enrich returns them, at the first
+            size LinkedIn lists, which can be small. Prefer `images`.
+          items:
+            $ref: '#/components/schemas/ActivityPicture'
+        video:
+          $ref: '#/components/schemas/ActivityVideo'
+        link:
+          $ref: '#/components/schemas/ActivityLink'
+        document:
+          $ref: '#/components/schemas/PostDocument'
+        mentions:
+          type: array
+          description: People and companies tagged in the text.
+          items:
+            $ref: '#/components/schemas/PostMention'
+        comments:
+          type: array
+          nullable: true
+          description: >-
+            Comments LinkedIn highlights under the post, often none. For the
+            comments of a post, ask the post enrich endpoint with `comments`.
+          items:
+            $ref: '#/components/schemas/ActivityComment'
+        is_empty_repost:
+          type: boolean
+          description: >-
+            True when the post reshares another one without adding anything. The
+            content is then in `re_post`.
+    Post:
+      type: object
+      description: >-
+        One LinkedIn post: a posts search result, and the `details` of the post
+        enrich endpoint.
+      allOf:
+        - $ref: '#/components/schemas/PostBase'
+        - properties:
+            re_post:
+              $ref: '#/components/schemas/RepostedPost'
+    RepostedPost:
+      type: object
+      nullable: true
+      description: >-
+        The post a post reshares, in the same shape; null when the post is not a
+        repost.
+      allOf:
+        - $ref: '#/components/schemas/PostBase'
+        - properties:
+            re_post:
+              type: object
+              nullable: true
+              description: The post this one reshares in turn, when LinkedIn nests one more level.
+    PostAuthor:
+      type: object
+      description: Who published the post.
+      properties:
+        type:
+          type: string
+          enum:
+            - person
+            - company
+        name:
+          type: string
+          nullable: true
+        headline:
+          type: string
+          nullable: true
+          description: The person's headline, or the line LinkedIn shows under a company's name.
+        link:
+          type: string
+          nullable: true
+          description: LinkedIn URL of the person or company page, without the query string.
+        id:
+          type: string
+          nullable: true
+          description: The person's LinkedIn profile id (`ACoAA…`), or the company's numeric LinkedIn id.
+        public_identifier:
+          type: string
+          nullable: true
+          description: The person's public identifier (the part after `/in/`). Not sent for a company.
+    PostDocument:
+      type: object
+      nullable: true
+      description: The document attached to a post, such as a carousel; null when there is none.
+      properties:
+        title:
+          type: string
+          nullable: true
+        page_count:
+          type: integer
+          nullable: true
+        url:
+          type: string
+          nullable: true
+          description: The document as a PDF. The link stops working at `url_expires_at`.
+        url_expires_at:
+          type: integer
+          nullable: true
+          description: When `url` expires, Unix time in milliseconds.
+    PostMention:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - person
+            - company
+        name:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+          description: LinkedIn URL of the person or company page.
+    PostLiker:
+      type: object
+      description: A person who reacted to the post.
+      properties:
+        name:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+          description: LinkedIn URL of the person.
+        title:
+          type: string
+          nullable: true
+          description: The person's headline.
+        reaction_type:
+          type: string
+          nullable: true
+          description: >-
+            The reaction, as LinkedIn names it: `LIKE`, `PRAISE` (celebrate),
+            `EMPATHY` (love), `INTEREST` (insightful), `APPRECIATION` (support),
+            `ENTERTAINMENT` (funny) or `MAYBE` (curious).
+    PostComment:
+      type: object
+      description: A comment on the post, or a reply to one.
+      properties:
+        urn:
+          type: string
+          nullable: true
+          description: The comment's LinkedIn urn.
+        parent_urn:
+          type: string
+          nullable: true
+          description: For a reply, the urn of the comment it answers; null for a top-level comment.
+        author_name:
+          type: string
+          nullable: true
+          description: Name of the person or company page that commented.
+        author_link:
+          type: string
+          nullable: true
+          description: LinkedIn URL of the commenter.
+        author_title:
+          type: string
+          nullable: true
+          description: The commenter's headline.
+        count_likes:
+          type: integer
+          nullable: true
+          description: Reactions on the comment.
+        count_replies:
+          type: integer
+          nullable: true
+          description: >-
+            Replies the comment has on LinkedIn, which can be more than the
+            replies returned. Null on a reply.
+        text:
+          type: string
+          nullable: true
+        is_reply:
+          type: boolean
+    PostRepost:
+      type: object
+      description: >-
+        One repost of the post. A repost with the reposter's own text carries it
+        in `text`; a repost without one has `text` null.
+      properties:
+        reposter:
+          $ref: '#/components/schemas/PostReposter'
+        urn:
+          type: string
+          description: The repost's own `urn:li:activity:<id>`.
+        link_to_post:
+          type: string
+          description: The repost's `https://www.linkedin.com/feed/update/<urn>/` link.
+        posted_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was reposted, in UTC.
+        text:
+          type: string
+          nullable: true
+          description: What the reposter wrote; null for a repost without text.
+    PostReposter:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        headline:
+          type: string
+          nullable: true
+          description: The reposter's headline; null for a repost without text.
+        link:
+          type: string
+          nullable: true
+          description: LinkedIn URL of the reposter.
+        id:
+          type: string
+          nullable: true
+          description: The reposter's LinkedIn profile id (`ACoAA…`).
+        public_identifier:
+          type: string
+          nullable: true
     EmailFindResponse:
       type: object
       properties:
