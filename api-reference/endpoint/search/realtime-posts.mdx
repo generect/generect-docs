@@ -27,8 +27,6 @@ A request returns up to `count` posts (at most 200). For the next page, send the
 - LinkedIn shows a limited number of posts for one query: about 250 sorted by date and about 500 by relevance. Narrow the query, for example with `date_posted`, to reach further back.
 - `total_estimate` is LinkedIn's estimate of the matches. It moves between calls and is not billed on.
 
-Each post carries its `urn`. Send it to [Enrich post](/api-reference/endpoint/enrich/enrich-realtime-post) for the post's likers, comments and reposts.
-
 ## Pricing
 This is a billable endpoint — you are charged 1 credit per started 25 posts returned: 1 to 25 posts cost one credit, 26 to 50 cost two. If no posts are found, the request is free, and so is a request refused because a filter names a profile or company that does not exist; a `500` is refunded. One credit is one billable result at this endpoint's price.
 

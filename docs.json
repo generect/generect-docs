@@ -130,13 +130,6 @@
                   "api-reference/endpoint/enrich/enrich-database-leads-bulk",
                   "api-reference/endpoint/enrich/get-leads-bulk"
                 ]
-              },
-              {
-                "group": "Posts",
-                "icon": "newspaper",
-                "pages": [
-                  "api-reference/endpoint/enrich/enrich-realtime-post"
-                ]
               }
             ]
           },
