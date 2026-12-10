@@ -173,6 +173,13 @@
                   "api-reference/endpoint/search/database-company-leads",
                   "api-reference/endpoint/search/count-database-company-leads"
                 ]
+              },
+              {
+                "group": "Posts",
+                "icon": "newspaper",
+                "pages": [
+                  "api-reference/endpoint/search/realtime-posts"
+                ]
               }
             ]
           },
