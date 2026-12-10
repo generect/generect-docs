@@ -1,0 +1,19 @@
+---
+sidebarTitle: "Honors"
+openapi: post /api/v1/enrich/realtime/lead/honors/
+---
+
+## Use Case:
+Get a lead's honors and awards as the profile lists them: the award, who gave it, when, the school or company it is associated with, and its description.
+
+## What to send
+`linkedin_url` takes a profile link, the public identifier alone (`jordan-ellis`) or a LinkedIn profile id (`ACoAA…`). `count` sets how many honors to return: 50 by default, at most 100.
+
+`issued_at` is the date as LinkedIn shows it, a month and a year or a year alone (`May 2024`, `2016`). `associated_with` names the school or company the honor is tied to on the profile, with its numeric LinkedIn company id when LinkedIn links one. `total` is how many honors the profile lists.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit for the lead's honors, however many come back. A lead with none is free, and so is a lead that does not exist (`400`); a `500` is refunded. One credit is one billable result at this endpoint's price.
+
+At most 5 requests to the group, lead articles, endorsers and honors, and company employee stats endpoints run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>

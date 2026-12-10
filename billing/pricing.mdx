@@ -12,14 +12,14 @@ These are the per-result prices every account starts on (see [Spend & Save tiers
 
 | Operation | Endpoints | Price (USD) | Billed |
 | --- | --- | --- | --- |
-| Real-time search & enrich | `POST /search/realtime/*`, `POST /enrich/realtime/*` | **$0.04** | per returned result |
+| Real-time search & enrich | `POST /search/realtime/*`, `POST /enrich/realtime/*` | **$0.04** | per returned result, or per started batch of results where the endpoint's **Pricing** section says so |
 | Database (cached) search & enrich | `POST /search/database/*`, `POST /enrich/database/*` | **$0.02** | per returned result (thin lead and company search rows are free, see below) |
 | Email Finder | `POST /email/find/` (+ `/bulk/`) | **$0.02** | per **valid** email found |
 | Email Validation | `POST /email/validate/` | **$0.005** | per email checked |
 | Preview | `POST /preview/leads/` | **\$0.002** | per returned (masked) result — free for the rest of the month once your spend that month reaches \$2,000 |
 | Phone Finder | `POST /phone/find/` (+ `/bulk/`) | **$0.40** | per **found** phone |
 
-<Info>Prices above are the Tier 0 (standard) rate, and they are what **every API account pays until its lifetime spend reaches \$20,000**. API discounts begin at that threshold and then deepen with each tier; the platform (UI) operations start discounting much earlier, at \$500. Your current rate is always the one in your [billing settings](https://app.generect.com/settings/billing) — and in `meta.amount_charged` on every response. See [Spend & Save tiers](/billing/managing-billing).</Info>
+<Info>Prices above are the Tier 0 (standard) rate, and they are what **every API account pays until its lifetime spend reaches \$20,000**. API discounts begin at that threshold and then deepen with each tier; the platform (UI) operations start discounting much earlier, at \$500. Your current rate is always the one in your [billing settings](https://app.generect.com/settings/billing) — and in `meta.amount_charged` on every billed response. See [Spend & Save tiers](/billing/managing-billing).</Info>
 
 <Note>**Preview** is the one API price that never moves with your tier — it stays at \$0.002 per returned result on every tier. What does move is the monthly free tier: once your account's total spend within the current calendar month reaches \$2,000, `POST /preview/leads/` is free for the rest of that month, and the counter restarts on the 1st (UTC). The `preview_tier` flag on [`GET /accounts/me/`](/api-reference/endpoint/accounts/get-account-me) reports the current state. Preview inside the Generect web app is always free — \$0.002 is the API price.</Note>
 
@@ -29,7 +29,7 @@ These are the per-result prices every account starts on (see [Spend & Save tiers
 amount charged (USD) = billable results × operation price × your tier multiplier
 ```
 
-Every API response reports exactly what it cost in `meta.amount_charged` (USD), so you never have to guess after the fact.
+Every billed API response reports exactly what it cost in `meta.amount_charged` (USD), so you never have to guess after the fact. A free endpoint such as [Typeahead](/api-reference/endpoint/search/typeahead) answers without `meta`.
 
 ```json
 {
@@ -43,6 +43,7 @@ Every API response reports exactly what it cost in `meta.amount_charged` (USD), 
 - **Database (cached) count** endpoints (`POST /search/database/*/count/`) — a cached count, no charge.
 - **Thin database search rows**: `POST /search/database/leads/` and `POST /search/database/companies/` with `"detail": "thin"` return who, what role, where and which company at \$0, up to a daily quota per account (currently 2,000 rows per UTC day, reported in `meta.free_tier`). A spent quota is refused with `429` until 00:00 UTC, never billed. Thin rows have no LinkedIn URL, domain or contacts; pay only for the rows you take further. Accounts on a custom API contract are priced by their contract. See [Search database leads](/api-reference/endpoint/search/database-leads).
 - **Preview count** (`POST /preview/leads/count/`) — sizing a Preview audience is free, always.
+- **Typeahead** (`POST /search/typeahead/`) — looking up LinkedIn ids for a place, industry, school or company is free, up to 100 new words an hour per account. See [Typeahead](/api-reference/endpoint/search/typeahead).
 - **Preview in the Generect web app** — the \$0.002 Preview price applies to API calls only.
 - **Account, status, and webhook** endpoints.
 - **Not-found results** on enrich, phone, and email find (see below).
@@ -56,7 +57,7 @@ You are not billed for results we don't return:
 | Operation | If nothing is found |
 | --- | --- |
 | Enrich lead / company | **Not charged** — the reserved amount is refunded automatically |
-| Search (database or real-time) | Billed **per returned row** — zero rows costs $0. Thin database rows are free up to the daily quota |
+| Search (database or real-time) | Billed **per returned row**, or per started batch of rows where the endpoint's **Pricing** section says so — zero rows costs $0. Thin database rows are free up to the daily quota |
 | Email Finder | Charged **only for valid emails found** |
 | Phone Finder | Charged **only for phones found** |
 | Email Validation | Charged **per email checked** — a verdict (valid, risky, catch-all, invalid) is the result you paid for |
@@ -80,7 +81,7 @@ The exact sequence, so production behavior is predictable:
 1. Credits are **reserved up front** when a request or bulk job is accepted — anything already accepted **runs to completion** and is never interrupted mid-flight.
 2. A submitted bulk job keeps processing even if your balance reaches $0 afterwards — its cost was reserved at submit time.
 3. **New** billable requests are rejected with `402` and `"Insufficient funds in the account."` (standard [error envelope](/api-reference/errors)) until you top up.
-4. Free endpoints (database counts, thin database search within the daily quota, `POST /preview/leads/count/`, account, status polling, webhooks) keep working at \$0.
+4. Free endpoints (database counts, thin database search within the daily quota, `POST /preview/leads/count/`, `POST /search/typeahead/`, account, status polling, webhooks) keep working at \$0.
 
 Enable [Auto Top-Up](/billing/managing-billing) to make this state unreachable in production.
 

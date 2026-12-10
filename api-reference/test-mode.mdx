@@ -166,6 +166,8 @@ Not yet supported: the datahub gateway (`/api/v1/data/…`) and webhook manageme
 
 That refusal is deliberate. An endpoint we have not covered will not quietly answer a test key with real data.
 
+The LinkedIn group, lead articles, endorsers and honors, company employee stats, jobs and typeahead endpoints do not support test mode yet either, and answer a test key with the same `501`.
+
 ## Going live
 
 Swap the key. Nothing else changes — same URL, same payloads, same response shapes.

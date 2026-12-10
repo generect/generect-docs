@@ -1,0 +1,19 @@
+---
+sidebarTitle: "Real-time"
+openapi: post /api/v1/enrich/realtime/group/
+---
+
+## Use Case:
+Read a LinkedIn group: its name, description, rules, member count, creation date, type, visibility, logo, region, industries and recent activity, and who runs it.
+
+## What to send
+`group` takes a group link (`https://www.linkedin.com/groups/9876543/`), `urn:li:group:<id>` or the numeric id. Anything else returns `400`.
+
+`admins` lists the group's owners first, then its managers, each with their profile link, LinkedIn profile id and when they joined the group. A field LinkedIn does not show for the group comes back as `null`, and a list as empty.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit per group. A group that does not exist is free (`400`), and a `500` is refunded. One credit is one billable result at this endpoint's price.
+
+At most 5 requests to the group, lead articles, endorsers and honors, and company employee stats endpoints run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>

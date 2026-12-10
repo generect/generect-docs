@@ -19,6 +19,12 @@ There is no monthly request quota. What you can run is bounded by your account b
 
 - [Preview](/api-reference/endpoint/preview/preview-leads) — `POST /preview/leads/` and `POST /preview/leads/count/`: 100 requests
 
+- [Group](/api-reference/endpoint/enrich/enrich-realtime-group), [lead articles](/api-reference/endpoint/enrich/enrich-realtime-lead-articles), [endorsers](/api-reference/endpoint/enrich/enrich-realtime-lead-endorsers), [honors](/api-reference/endpoint/enrich/enrich-realtime-lead-honors) and [company employee stats](/api-reference/endpoint/enrich/enrich-realtime-company-employee-stats) — `POST /enrich/realtime/group/`, `/enrich/realtime/lead/articles/`, `/enrich/realtime/lead/endorsers/`, `/enrich/realtime/lead/honors/` and `/enrich/realtime/company/employee-stats/`: 5 requests across all five (`X-RateLimit-Scope: linkedin_profile_extras`)
+
+- [Jobs search](/api-reference/endpoint/search/realtime-jobs) and [job posting](/api-reference/endpoint/enrich/enrich-realtime-job) — `POST /search/realtime/jobs/` and `POST /enrich/realtime/job/`: 5 requests across both (`X-RateLimit-Scope: linkedin_jobs`)
+
+- [Typeahead](/api-reference/endpoint/search/typeahead) — `POST /search/typeahead/`: 5 requests (`X-RateLimit-Scope: linkedin_typeahead`), and at most 100 new words an hour per account
+
 ## Recommended timeouts
 - [Company search](/api-reference/endpoint/search/realtime-companies): 300 seconds
 
@@ -41,7 +47,7 @@ Limits are enforced per **API token + source IP**, per operation type. Exceeding
 - **Bulk jobs** (enrich bulk, email find bulk, phone find bulk): up to **50 items** per request; a larger array is rejected with `400`.
 - **`POST /email/validate/`** has no fixed array cap, but it is a synchronous endpoint — response time grows with batch size. Keep batches to **~50 emails** per request and parallelize, matching the bulk-endpoint convention.
 
-Responses do not currently include `X-RateLimit-*` or `Retry-After` headers — on a `429`, apply exponential backoff (see [Errors](/api-reference/errors)).
+Responses from a capped endpoint carry `X-RateLimit-Limit` (how many requests you may have in flight at once), `X-RateLimit-Remaining` (free slots when the response left) and `X-RateLimit-Scope` (which cap applied). A `429` for a parallel-request cap adds `Retry-After: 1`: a slot frees as soon as one of your running requests finishes. Beyond that, apply exponential backoff (see [Errors](/api-reference/errors)).
 
 ## Capacity limits on live data
 

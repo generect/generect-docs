@@ -1,0 +1,41 @@
+---
+sidebarTitle: "Real-time"
+openapi: post /api/v1/search/realtime/jobs/
+---
+
+## Use Case:
+Find LinkedIn job postings the way LinkedIn's Jobs page does: by keywords and location, narrowed by date posted, experience level, job type, work type, company, industry and Easy Apply.
+
+## What to send
+Every field is optional. Without `location` the search is worldwide.
+
+| Filter | Takes |
+| --- | --- |
+| `keywords` | Words to search for, as typed into LinkedIn's job search |
+| `location` | A LinkedIn geo id from [Typeahead](/api-reference/endpoint/search/typeahead) (`103644278`) or its urn (`urn:li:fsd_geo:103644278` or `urn:li:geo:103644278`), or a place name (`United States`), read as LinkedIn's first match for it |
+| `sort` | `relevant` (default) or `recent` |
+| `posted_within` | `day`, `week` or `month` |
+| `experience_level` | `internship`, `entry_level`, `associate`, `mid_senior`, `director`, `executive` |
+| `job_types` | `full_time`, `part_time`, `contract`, `temporary`, `internship`, `volunteer`, `other` |
+| `work_types` | `on-site`, `remote`, `hybrid` |
+| `company` | Up to 10 company pages: a numeric LinkedIn company id (`1028`), `urn:li:company:<id>`, a company link or the slug alone |
+| `industry` | Up to 10 LinkedIn industry ids, from [Typeahead](/api-reference/endpoint/search/typeahead) with `type` `industry` |
+| `easy_apply` | `true` for jobs you can apply to on LinkedIn |
+
+A company link or slug is looked up before the search runs, so one request takes at most **5** of them; numeric ids are not limited. A place name or company that names nothing returns `400` and is free.
+
+## Paging
+A request returns up to `count` jobs: 25 by default, at most 200. For the next page, send the same request with `start` set to the response's `next_start`; `next_start` is `null` when there is nothing more, so keep paging until it is `null`. LinkedIn lists no more than 1,000 jobs for one search; narrow the filters to reach the rest.
+
+`total` is LinkedIn's count of matching jobs. Billing counts the jobs returned, not this number.
+
+Each job carries its `id`. Send it to [Enrich job posting](/api-reference/endpoint/enrich/enrich-realtime-job) for the full description and how to apply.
+
+## Pricing
+This is a billable endpoint — you are charged 1 credit per started 25 jobs returned: 1 to 25 jobs cost one credit, 26 to 50 cost two. If no jobs are found, the request is free, and so is a request refused because `location` or `company` names nothing; a `500` is refunded. One credit is one billable result at this endpoint's price.
+
+The most `count` could cost is reserved when the request starts, and what was not returned is released when it finishes.
+
+At most 5 jobs requests (this endpoint and the job posting endpoint together) run at once per API key; see [Limits](/api-reference/limits).
+
+<Tip>Your price decreases automatically as your lifetime spend grows. [Check your current tier and pricing →](https://app.generect.com/settings/billing)</Tip>
