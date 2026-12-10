@@ -10576,10 +10576,7 @@ components:
         post_urn:
           type: string
           nullable: true
-          description: >-
-            The feed post that announced the article. The post enrich endpoint
-            (`POST /api/v1/enrich/realtime/post/`) takes it as `linkedin_url` for
-            the article's likers and comments.
+          description: The feed post that announced the article.
         text:
           type: string
           nullable: true
