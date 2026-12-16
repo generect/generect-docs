@@ -7685,8 +7685,7 @@ components:
             stay: a company with zero employees on LinkedIn is still dropped,
             and the blocked-domain list still applies to companies that have a
             website. In database search these companies are counted in
-            `results_count`; the realtime count comes from LinkedIn and always
-            included them. The company-leads endpoints do not read it.
+            `results_count`; the realtime count always included them. The company-leads endpoints do not read it.
       example:
         industries:
           - Software Development

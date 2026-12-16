@@ -13,8 +13,9 @@ safe to hand to an autonomous agent:
    human what it spent is quoting the biller, not guessing.
 
 <Info>
-  This page describes MCP server **0.13.0**: interactive results arrived in
-  0.12.0, the five webhook tools replaced `manage_webhooks` in 0.13.0, and
+  This page describes MCP server **0.15.0**: `normalize_profile_url` took over
+  from `resolve_profile` (still accepted as an alias) in 0.15.0, interactive
+  results arrived in 0.12.0, the five webhook tools replaced `manage_webhooks` in 0.13.0, and
   resources, prompts and the vocabulary guard date from 0.9.0. Remote users
   (`https://mcp.generect.com/mcp`) are always on the deployed version. Local
   users should run `npx generect-ultimate-mcp@latest`.
@@ -39,7 +40,7 @@ safe to hand to an autonomous agent:
 |------|--------|
 | `count_leads`, `count_companies` with `mode: "realtime"` | a flat \$0.04 per count at the standard price, even when the count is 0. Without `mode: "realtime"` a count is free |
 | `preview_leads` | \$0.002 per returned row, from the separate Preview index. To browse people for free, use thin rows from `search_leads` (above) while the daily quota lasts |
-| `resolve_profile` | \$0.0005 per resolved profile. Reveals who is behind an anonymous LinkedIn link (`/in/ACwAA…`, Sales Navigator lead URLs), up to 50 per call, and returns the id the enrich and email tools accept. An unresolvable reference is free; duplicates in one batch are billed per row |
+| `normalize_profile_url` | \$0.0005 per converted profile URL. Converts a Sales Navigator link or an internal LinkedIn ID link (`/in/ACwAA…`) into the standard profile URL, up to 50 per call, and returns the id the enrich and email tools accept. A link that cannot be converted is free; duplicates in one batch are billed per row. `resolve_profile`, the name before 0.15.0, still works as an alias |
 | `search_leads` | per returned row with `detail: "full"` or `mode: "realtime"`. Without `detail` a search returns free thin rows while the quota lasts, then continues with full rows billed per row and says so in `thin_unavailable`; with `mode: "auto"` (the default) it can also escalate to realtime for a filter the database lacks |
 | `search_companies` | the same as `search_leads` |
 | `enrich_lead` / `get_lead_by_url` | per record found (not found is free) |
@@ -120,8 +121,8 @@ its whole cost at submit time and cannot be called back.
 ## Database or realtime
 
 Every search and enrich exists in two modes: cached `database` (sub-second,
-cheaper, **free counts**, core filters) and live `realtime` (5–60s, pricier,
-billable counts, every filter). See
+cheaper, **free counts**, core filters) and `realtime`, a real-time lookup
+(5 to 60 seconds, pricier, billable counts, every filter). See
 [Database vs Real-time](/api-reference/database-vs-realtime).
 
 Tools take a `mode` parameter:
@@ -130,11 +131,11 @@ Tools take a `mode` parameter:
 |--------|-----------|
 | `auto` (default) | Tries the cheap cached path. Escalates to realtime **only** if the API reports that a filter you passed does not exist there, and says so in the response. |
 | `database` | Never escalates. An unsupported filter comes back as an error, not a larger bill. |
-| `realtime` | Goes straight to the live index. |
+| `realtime` | Goes straight to the real-time lookup. |
 
 Counting is deliberately stricter: a realtime count costs money, so `count_leads`
-and `count_companies` never run one implicitly. If your filters need the live
-index, the tool returns the blocking filter names and the price, and waits for
+and `count_companies` never run one implicitly. If your filters need the
+real-time lookup, the tool returns the blocking filter names and the price, and waits for
 you to ask again with `mode: "realtime"`.
 
 ## The order to call things in
