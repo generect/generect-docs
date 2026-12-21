@@ -1,23 +1,24 @@
 ---
 title: 'Introduction'
 icon: 'book-open'
-description: 'Real-time B2B contact and company data API with email verification and pay-per-result pricing.'
+description: 'B2B company data and work email API, with email verification and pay-per-result pricing.'
 ---
 
 # **Welcome to Generect Live API**
 
-**Current B2B contact and company data, from one API.**
+**Company data and work emails, from one API.**
 
-Each request is answered from the Generect database or by a real-time lookup at the moment of the request; see [Database vs real-time](/api-reference/database-vs-realtime). Unlike a static database, real-time mode returns data as of the moment of the call.
+Each request is answered from the Generect database or by a real-time lookup at the moment of the request. See [Database vs real-time](/api-reference/database-vs-realtime). Unlike a static database, real-time mode returns data as of the moment of the call.
 
-## **Core Unique Selling Proposition:**
-- **Fresh Data:** Real-time mode returns data as of the moment of the request, and database mode answers in under a second at a lower price.
-- **Email Finder:** Using AI, we intelligently guess email addresses based on provided inputs (e.g., first name, last name, and domain) and validate them with our proprietary in-house system.
-- **Catch-All Validation:** We validate even catch-all domains, reducing risky addresses to just 10% compared to 40-50% with other providers.
+## What the API does
 
-Whether you're searching for leads, companies, or validating emails, Generect Live API ensures the highest data quality for your use cases.
+- **Company search:** find companies by industry, size, location, technologies and more. Company search returns companies only.
+- **Company enrichment:** get a full company profile from a domain, a company name, a LinkedIn company page or a Generect company ID.
+- **Email Finder:** send a first name, a last name and a company domain, and get a verified work email. We guess the address and validate it with our own in-house system.
+- **Email Validation and catch-all checks:** check deliverability before you send. We validate even catch-all domains, which leaves far fewer risky addresses.
+- **Fresh data:** real-time mode returns data as of the moment of the request, and database mode answers in under a second at a lower price.
 
-API base URL: `https://api.generect.com` — every endpoint path in this reference is relative to this host. Newer endpoints live under `/api/v1/...`, legacy endpoints under `/api/...`; use each path exactly as shown on its page.
+API base URL: `https://api.generect.com`. Every endpoint path in this reference is relative to this host. Newer endpoints live under `/api/v1/...`, legacy endpoints under `/api/...`. Use each path exactly as shown on its page.
 
 <Tip>
   Don't forget to add `/` in the end of URL for every request.
@@ -27,23 +28,23 @@ Live uptime and incident history: [status.generect.com](https://status.generect.
 
 ## OpenAPI Specification
 
-The complete machine-readable API definition behind this reference — import it into Postman, Insomnia, or your code generator.
+The complete machine-readable API definition behind this reference. Import it into Postman, Insomnia, or your code generator.
 
 <Card title="Download the OpenAPI spec" icon="file-code" href="https://docs.generect.com/api-reference/openapi.yaml">
-  OpenAPI 3.0 — every endpoint, request, and response in one file
+  OpenAPI 3.0: every endpoint, request, and response in one file
 </Card>
 
 Also available from the **⋯** menu on any API Reference page (**Download API spec**), alongside *Copy page* and *Open in ChatGPT / Claude*.
 
 # Integrations
 ## MCP (Model Context Protocol)
-Recently, we are introduced integration of our API into AI. You can read about this here:
+Use the Generect API from AI assistants and agents. Read about it here:
 <Card title="About MCP" icon="brain-circuit" href="/integrations/mcp/quick-start">
   Section about Generect's MCP
 </Card>
 
 ## OpenAI Agent Builder
-If you want to use Generect in Agent Builder — read about it here:
+If you want to use Generect in Agent Builder, read about it here:
 <Card title="Agent Builder" icon="openai" href="/integrations/agent-builder/agent-builder">
   Section about Agent Builder
 </Card>

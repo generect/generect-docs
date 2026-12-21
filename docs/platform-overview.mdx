@@ -1,53 +1,45 @@
 ---
 title: 'Platform Overview'
-description: 'Understanding the SaaS Interface and API access'
+description: 'Understanding the web app and API access'
 ---
 
-Generect offers two ways to work with the platform – through the SaaS Interface or via API.
+Generect offers two ways to work with the platform: through the web app or via the API.
 
-## SaaS Interface
+## Web app
 
-A no-code interface designed for fast, intuitive lead search.
+A no-code interface for finding companies and work emails.
 
-**What you can do in the SaaS Interface:**
+**What you can do in the web app:**
 
-- Run company and contact searches using ICP-based filters
+- Search companies using ICP filters
 - Use visual filters and saved filter presets
+- Find a work email from a first name, a last name and a company domain
+- Validate email addresses, one by one or in bulk
 - Export data to CSV/XLSX
 - Integrate your results with your CRM directly from the UI
 
-**Where everything is located in the SaaS Interface:**
+**Where everything is located in the web app:**
 
-- **Search**: Find companies and contacts based on your ICP
-- **Email Finder / Validation**: Generate corporate emails and check deliverability
-- **API Keys**: Create and manage your API keys
-- **Integrations**: Connect Generect to your CRM or other tools
-- **Billing**: View your balance, transaction history, top up your account, and track discount tiers
-
-<Card title="SaaS Interface Screenshot" icon="browser">
-  <img
-  src="/media/saas-interface.png"
-  alt="SaaS Interface"
-  className="rounded-lg"
-/>
-</Card>
+- **Search**: find companies that match your ICP
+- **Email Finder / Validation**: find work emails and check deliverability
+- **API Keys**: create and manage your API keys
+- **Integrations**: connect Generect to your CRM or other tools
+- **Billing**: view your balance, transaction history, top up your account, and track discount tiers
 
 ## API Access
 
-For teams looking to automate workflows or integrate Generect directly into their systems.
+For teams that want to automate workflows or integrate Generect directly into their systems.
 
 **Features available via API:**
 
-- RESTful API for full automation
-- Programmatic access to all platform functionality
-- Webhooks for real-time updates
-- MCP (Model Context Protocol) for AI-powered data processing
+- Company search, in database and realtime mode
+- Company enrichment, one by one or in bulk
+- Work email finder from a first name, a last name and a company domain, one by one or in bulk
+- Email validation
+- Webhooks for bulk job updates
+- MCP (Model Context Protocol) for AI assistants and agents
 
-### Key API Concept: Preview & Pay
-You can search and preview results showing basic info — free in the Generect app, \$0.002 per result through the API. You only pay the full price when you decide to **reveal** full contact details, including email or phone.
-
-- **Preview**: free in the app, \$0.002 per result via the API (Name, Company, Title)
-- **Reveal**: Paid (Verified Email, Phone, Full Profile, Social Links)
+Company search returns companies only.
 
 <Card title="API Documentation" icon="square-code" href="/api-reference/introduction">
   Learn how to use the API

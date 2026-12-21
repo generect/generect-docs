@@ -16,9 +16,10 @@ Every error response uses the same JSON envelope, so you can handle failures wit
 }
 ```
 
-- `status` — always `"error"` for a failed request.
-- `status_code` — mirrors the HTTP status code.
-- `detail` — a message string, or, for validation failures, an object keyed by the invalid field.
+- `status`: always `"error"` for a failed request.
+- `status_code`: mirrors the HTTP status code.
+- `detail`: a message string, or, for validation failures, an object keyed by the invalid field.
+- `code`: a machine-readable reason, present on some refusals (for example `leads_off`, see below).
 
 A validation error looks like this:
 
@@ -26,7 +27,7 @@ A validation error looks like this:
 {
   "status": "error",
   "status_code": 400,
-  "detail": { "company_id": "exactly one of company_id, company_link, company_name is required" }
+  "detail": { "headcounts": ["Object with name=999 does not exist."] }
 }
 ```
 
@@ -34,17 +35,37 @@ A validation error looks like this:
 
 | Code | Meaning | When it happens |
 | --- | --- | --- |
-| `400` | Bad Request | Missing or invalid parameters, an unsupported filter for the chosen mode, a malformed LinkedIn URL, or a lookup that matched no record. |
+| `400` | Bad Request | Missing or invalid parameters, an unsupported filter for the chosen mode, a malformed LinkedIn company URL, or a lookup that matched no record. |
 | `401` | Unauthorized | Missing `Authorization` header or an invalid token. See [Authentication](/api-reference/authentication). |
 | `402` | Payment Required | Not enough balance to run the operation (`"Insufficient funds in the account."`). Top up in your [billing settings](https://app.generect.com/settings/billing). |
-| `403` | Forbidden | Your account or API key is not entitled to this endpoint. |
-| `404` | Not Found | The requested resource does not exist — for example, a lead that can't be found by the provided email. |
+| `403` | Forbidden | Your account or API key is not entitled to this endpoint. A `403` with `"code": "leads_off"` means the request asked for people data, which your account does not include. See [People data is not available](#people-data-is-not-available). |
+| `404` | Not Found | The requested resource does not exist, for example a bulk job ID that is unknown or not yours. |
 | `429` | Too Many Requests | You exceeded a per-operation [rate or parallel-request limit](/api-reference/limits). Back off and retry. |
 | `500` | Server Error | Something failed on our side. Safe to retry with backoff; if it persists, contact [support](mailto:support@generect.com). |
 
+## People data is not available
+
+Company search returns companies only. The API covers company search and enrichment, finding a work email from a first name, a last name and a company domain, and email validation.
+
+A request for people data from an account that does not include it is refused with HTTP `403` before anything is looked up or charged:
+
+```json
+{
+  "status": "error",
+  "status_code": 403,
+  "detail": "People data is not available on this account. You can search and enrich companies, and find or verify a work email from a first name, a last name and a company domain.",
+  "code": "leads_off",
+  "message": "People data is not available on this account. You can search and enrich companies, and find or verify a work email from a first name, a last name and a company domain."
+}
+```
+
+An email find that names the person by a lead ID or a LinkedIn link gets the same `403` on such an account. Send `first_name`, `last_name` and `domain` instead. Check `code`, not the message text: the message may change. `GET /api/auth/users/me/` carries `"leads_off": true` for such an account.
+
+This refusal is not billed and retrying it unchanged returns the same `403`.
+
 ## No data is never billed
 
-A "not found" result — an enrichment, email, or phone lookup that returns no match — is **not charged**. Any credits reserved for the call are released automatically, so treat a not-found response as a normal, free outcome rather than a billing event. See [Pay-as-you-go](/billing/pay-as-you-go).
+A "not found" result, such as an enrichment or email lookup that returns no match, is **not charged**. Any credits reserved for the call are released automatically, so treat a not-found response as a normal, free outcome rather than a billing event. See [Pay-as-you-go](/billing/pay-as-you-go).
 
 ## Handling retries
 
@@ -55,5 +76,5 @@ A "not found" result — an enrichment, email, or phone lookup that returns no m
 </Tip>
 
 <Info>
-  A `4xx` response (other than `429`) means the request itself needs to change — fix the input and resend; retrying the same request unchanged will return the same error.
+  A `4xx` response (other than `429`) means the request itself needs to change. Fix the input and resend: retrying the same request unchanged will return the same error.
 </Info>

@@ -4,14 +4,25 @@ openapi: post /api/v1/email/find/
 ---
 
 <Note>
-**Important:** All generated emails are automatically validated and ready for use. No additional email validation is required - the emails returned by this endpoint are already verified for deliverability.
+**Important:** All generated emails are automatically validated and ready for use. No additional email validation is required: the emails returned by this endpoint are already verified for deliverability.
 </Note>
 
 ## Use Case:
-Reveal a work email for a lead from Preview, or find a verified email from a name and company domain.
+Find a verified work email from a first name, a last name and a company domain. You bring the name; Generect builds the likely addresses on that domain and verifies them.
+
+## Request
+Send `first_name`, `last_name` and `domain` (the company's website domain, without protocol, for example `microsoft.com`). `middle_name` is optional and widens the set of address patterns tried when the company uses middle names.
+
+```json
+{ "first_name": "Jordan", "last_name": "Ellis", "domain": "microsoft.com" }
+```
+
+<Note>
+On an account without people data, a request that names the person by a lead ID or a LinkedIn link is refused with `403` and `"code": "leads_off"`. Send the name and the domain instead. See [Errors](/api-reference/errors#people-data-is-not-available).
+</Note>
 
 ## Pricing
-This is a billable endpoint — you are charged only for each valid email found. If no email is found, the request is free.
+This is a billable endpoint: you are charged only for each valid email found. If no email is found, the request is free.
 
 A "Probably valid" address is free too. That is an address on a domain that accepts any address (catch-all), where nobody confirmed the mailbox: it comes back with `email_status: catchall_unverified` and `meta.amount_charged: 0`. Addresses with `email_status` `verified` or `catchall_verified` are billed as usual.
 

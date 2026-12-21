@@ -4,32 +4,32 @@ title: Email Generation
 
 **Who it's for**
 
-SDRs and sales reps preparing cold outreach. Marketing teams running email campaigns. Recruiters writing to people about an open role. Anyone who knows a person's name and company but doesn't have their email.
+SDRs and sales reps preparing cold outreach. Marketing teams running email campaigns. Anyone who knows a person's name and company domain but doesn't have the work email.
 
 **Problem**
 
-You know who you want to reach out to, but you don't have their email. Manually searching for contacts is time-consuming, and guessing email formats is unreliable. Invalid emails lead to high bounce rates and damage your domain reputation.
+You know who you want to write to, but you don't have the email. Guessing email formats is unreliable. Invalid emails lead to high bounce rates and damage your domain reputation.
 
 **What Generect enables**
 
-Through MCP, an AI agent generates the most likely email address based on company-specific patterns. Generect analyzes email formats within the organization and returns a predicted address — ready for verification and outreach.
+Through MCP, an AI agent finds a work email from a first name, a last name and the company domain. Generect checks the company's email patterns, verifies the address and returns it only when it is valid.
 
 **How it works**
 
-1. The user submits a request: "Generate a professional email address for Olivia Brown from Stripe”
-2. The AI sends the name and company via MCP to the Generect API
-3. Generect analyzes company email patterns (e.g. first.last@, f.last@, etc.)
-4. Returns the most likely email address
-5. Optionally, the email can be verified before use
+1. The user submits a request: "Find the work email of Olivia Brown at stripe.com"
+2. The AI sends the first name, last name and domain via MCP to the Generect API (`generate_email`)
+3. Generect checks the company's email patterns (e.g. first.last@, f.last@, etc.)
+4. Returns a verified address, or nothing when none is found (a miss is free)
+5. Optionally, check any other address with `validate_email` before use
 
 **Input data**
 
- - Full name of the contact (e.g. "Olivia Brown”)
- - Company name or domain (e.g. "Stripe” or "stripe.com”)
+ - First name and last name (e.g. "Olivia", "Brown")
+ - Company domain (e.g. "stripe.com")
 
 **Outcome**
 
- - Email generated based on real company patterns
- - Ready for verification and cold outreach
+ - A verified work email based on real company patterns
+ - Ready for cold outreach
  - Lower bounce rates compared to manual guessing
- - Scalable — generate emails for hundreds of contacts in minutes
+ - Scalable: find emails for hundreds of names with a bulk job

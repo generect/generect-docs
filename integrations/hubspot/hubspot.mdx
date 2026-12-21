@@ -1,18 +1,18 @@
 ---
 title: Generect for HubSpot
-description: "Install, set up and use the Generect app for HubSpot: enrich contacts and companies, find work emails and phone numbers, by hand or in workflows."
+description: "Install, set up and use the Generect app for HubSpot: enrich companies and find verified work emails, by hand or in workflows."
 ---
 
-Generect for HubSpot enriches the contacts and companies in your HubSpot account with Generect's B2B data. It runs on **your own Generect account and API key**, and lookups are billed to that account, only when data is found.
+Generect for HubSpot enriches the companies in your HubSpot account with Generect's company data and finds verified work emails for your contacts from a first name, a last name and the company's website. It runs on **your own Generect account and API key**, and lookups are billed to that account, only when data is found.
 
 What you get:
 
-- **Record cards** on contacts and companies: Enrich contact, Enrich company, Find work email, Find phone.
-- **Workflow actions** (HubSpot Professional and Enterprise): the same four lookups as steps in contact and company workflows, with a status you can branch on.
+- **Record cards**: Enrich company on companies, Find work email on contacts.
+- **Workflow actions** (HubSpot Professional and Enterprise): the same lookups as steps in company and contact workflows, with a status you can branch on.
 - **Settings** in HubSpot: your API key, enrichment rules and an optional daily spend cap.
 
 <Note>
-  Generect for HubSpot is in early access and not yet listed in the HubSpot App Marketplace. Install it from the link below. Until HubSpot finishes its review, the install screen says **"You're connecting an unverified app"**; this is expected.
+  Generect for HubSpot is in early access and not yet listed in the HubSpot App Marketplace. Install it from the link below. Until HubSpot finishes its review, the install screen says **"You're connecting an unverified app"**. This is expected.
 </Note>
 
 ## Requirements
@@ -37,10 +37,10 @@ What you get:
 
 | Permission | Why Generect needs it |
 | --- | --- |
-| View and change contacts and companies | Read the identifiers a lookup starts from (LinkedIn URL, email, domain) and write the results back. |
+| View and change contacts and companies | Read what a lookup starts from (a company's domain or LinkedIn company page, a contact's first name, last name and company website) and write the results back. |
 | View and change property settings for contacts and companies | Create Generect's own properties in a **Generect** group, for example the status and date of each lookup. |
 | View properties about the installing account | Required by HubSpot for every app. |
-| Workflows (optional) | Lets the Generect actions appear in workflows. You can leave it unchecked; cards and settings still work. |
+| Workflows (optional) | Lets the Generect actions appear in workflows. You can leave it unchecked. Cards and settings still work. |
 
 4. After install you land on a page with the two remaining steps: connect your key and add the cards.
 
@@ -61,42 +61,31 @@ What you get:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Replace existing values | Off | **Off:** Generect fills empty fields only; values your team entered stay. **On:** it also refreshes job titles, locations and company details. Names, emails, phone numbers, LinkedIn URLs, company names and domains are never replaced. |
-| Also enrich the contact's company | On | Enriching a contact also enriches its primary company. |
+| Replace existing values | Off | **Off:** Generect fills empty fields only. Values your team entered stay. **On:** it also refreshes company details. Emails, company names and domains are never replaced. |
 | Daily spend cap, USD | Empty (no cap) | Lookups from HubSpot stop for the day once it is reached. Lookups already running can go over it by a few calls. |
-
-<img src="/media/hubspot-07-rules.png" alt="Enrichment rules" className="rounded-lg" />
 
 ## Add the cards to your records
 
 HubSpot does not place app cards by itself. Add them once:
 
-1. Open the **App cards** tab in the Generect settings, or open any contact and click **Customize**.
-2. Add **Generect for contacts** to the contact record and **Generect for companies** to the company record.
+1. Open the **App cards** tab in the Generect settings, or open any company and click **Customize**.
+2. Add **Generect for companies** to the company record and **Generect for contacts** to the contact record.
 
 <img src="/media/hubspot-08-app-cards.png" alt="Add the Generect cards" className="rounded-lg" />
 
 ## Enrich by hand
 
-On a contact:
-
-- **Enrich contact** looks the person up by LinkedIn URL, then by email, and fills empty fields such as LinkedIn URL, job title, company name and location. With "Also enrich the contact's company" on, the company is enriched too.
-- **Find work email** finds and verifies a work email from the LinkedIn URL, or from first name, last name and company website. Pattern guesses are never written.
-- **Find phone** fills an empty phone field: mobile numbers go to **Mobile phone**, others to **Phone**.
-
-<img src="/media/hubspot-09-contact-enriched.png" alt="Contact enriched" className="rounded-lg" />
-
 On a company, **Enrich company** looks it up by LinkedIn company page, then domain, then exact name, and fills description, industry, number of employees, year founded and headquarters. If Generect matches a company whose domain contradicts the record's domain, **nothing is written**.
 
 <img src="/media/hubspot-13-company-mismatch.png" alt="Different company found, nothing written" className="rounded-lg" />
 
-A record enriched in the last 30 days is skipped to save credits; the card's **Refresh** button looks it up again.
+On a contact, **Find work email** finds and verifies a work email from the contact's first name, last name and company website. Pattern guesses are never written.
+
+A record looked up in the last 30 days is skipped to save credits. The card's **Refresh** button looks it up again.
 
 ## Use in workflows
 
-In a contact or company workflow, add an action from the **Generect** section: **Enrich contact**, **Enrich company**, **Find work email** or **Find phone**.
-
-<img src="/media/hubspot-14-workflow-actions.png" alt="Generect workflow actions" className="rounded-lg" />
+In a company workflow, add **Enrich company** from the **Generect** section. In a contact workflow, add **Find work email**.
 
 Each action has one optional input, **Skip if enriched within (days)** (default 30, use 0 to always look up), and returns:
 
@@ -105,7 +94,7 @@ Each action has one optional input, **Skip if enriched within (days)** (default 
 | Generect status | One of the statuses below. Branch on it. |
 | Fields filled | The HubSpot fields the step filled. |
 | Generect message | A one-line explanation. |
-| Email found / Phone found | Find work email and Find phone only. |
+| Email found | Find work email only. |
 
 Statuses: Enriched, Nothing to change, No match, Skipped: enriched recently, Skipped: different company, Not enough to look up, Generect not connected, Generect key rejected, Generect balance empty, Daily spend cap reached, Rate limited, App not installed, Error, Interrupted by a restart, Expired in queue.
 
@@ -119,11 +108,11 @@ Lookups are billed to the Generect account whose key is connected, at your Gener
 
 ## Disconnect
 
-In **Connected apps → Generect → Settings**, click **Disconnect**. Your key is deleted from Generect's servers; your rules stay. Cards and workflow steps stop looking anything up (workflow steps report **Generect not connected**) until you connect a key again.
+In **Connected apps → Generect → Settings**, click **Disconnect**. Your key is deleted from Generect's servers. Your rules stay. Cards and workflow steps stop looking anything up (workflow steps report **Generect not connected**) until you connect a key again.
 
 ## Uninstall
 
-In **Connected apps → Generect → Settings**, click **Uninstall Generect** and confirm. This is the recommended way: it deletes your Generect key right away. (You can also uninstall from HubSpot's **Connected apps** list; Generect then deletes your key and tokens the next time HubSpot refuses its access.)
+In **Connected apps → Generect → Settings**, click **Uninstall Generect** and confirm. This is the recommended way: it deletes your Generect key right away. You can also uninstall from HubSpot's **Connected apps** list. Generect then deletes your key and tokens the next time HubSpot refuses its access.
 
 <img src="/media/hubspot-18-uninstall.png" alt="Uninstall Generect" className="rounded-lg" />
 
@@ -131,7 +120,7 @@ What happens to your data:
 
 - Generect deletes your API key and your HubSpot access tokens from its servers.
 - Everything already written to your records stays in HubSpot: the values Generect filled and the Generect properties.
-- Generect steps left in your workflows can no longer look anything up; remove them.
+- Generect steps left in your workflows can no longer look anything up. Remove them.
 - To use Generect again, reinstall from the same link and add the cards back.
 
 ## Troubleshooting
@@ -145,6 +134,7 @@ What happens to your data:
 | "Generect balance empty" | Top up at app.generect.com. |
 | "Daily spend cap reached" | Raise or remove the cap in the settings. |
 | "Different company found" | The record's domain does not match the company Generect found. Check the domain. |
+| "People data is not available on this account" | Your Generect account enriches companies and finds work emails from a first name, a last name and a company domain. Use Enrich company and Find work email. |
 | Generect actions missing in workflows | Workflows need HubSpot Professional or Enterprise, and the optional workflows permission granted at install. |
 
 ## Support

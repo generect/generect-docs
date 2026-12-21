@@ -3,25 +3,22 @@ title: 'How the Generect API Works'
 description: 'Why you need it and what it enables'
 ---
 
-The Generect API allows you to integrate the platform's capabilities directly into your products, internal systems, or automated workflows.  
+The Generect API lets you bring the platform's company data and email tools into your products, internal systems, or automated workflows.  
 In simple terms, it's a way to work with Generect data without manual actions in the UI, at scale and with full cost control.
 
 The API is designed for companies that want to:
 
-- automate lead and company search
-- display data inside their own products
-- enrich CRM systems with up-to-date information
+- automate company search
+- display company data inside their own products
+- enrich CRM systems with up-to-date company information
+- find and verify work emails
 - pay only for real value, not for "empty" results
 
 ## Key Principles of the Generect API
 
-### Cheap preview → pay only for revealed data
+### Database or Realtime, depending on your task
 
-You can show masked search results for \$0.002 each through the API — free inside the Generect app — and pay the full price only when you decide to reveal an email, phone number, or full profile.
-
-### Database or Realtime — depending on your task
-
-Use fast and cost-efficient data for large-scale workflows, or ultra-fresh data for precise outreach.
+Use fast and cost-efficient data for large-scale workflows, or ultra-fresh data for precise targeting.
 
 ### No Data, No Charge
 
@@ -29,96 +26,65 @@ If data is not found, no credits are charged.
 
 ## Core API Capabilities and Business Scenarios
 
-### Preview Search for Contacts and Companies
-
-**What this gives you**
-The Preview API lets you find relevant contacts and companies and display basic information without revealing sensitive data (email, phone, LinkedIn URL, company domain).
-
-You can:
-
-- find contacts and companies by role, industry, and location
-- display name, job title, company, and industry
-- browse masked results at \$0.002 per lead shown
-- reveal detailed data only when it's truly needed
-
-**Ideal for:**
-
-- SaaS platforms
-- internal CRM or admin panels
-- AI SDR and automation tools
-- preview → reveal business models
-
-<Card title="Use Case: Preview Search for SaaS Platforms" icon="lightbulb" href="/use-cases/preview-search-saas-platform">
-  Learn how SaaS platforms use preview search
-</Card>
-
-### ICP-Based Search and Segmentation
+### ICP-Based Company Search
 
 **What this gives you**  
-The Generect API allows you to automatically build lists of companies and contacts based on your Ideal Customer Profile.
+The Generect API lets you build lists of companies that match your Ideal Customer Profile.
 
 You can segment by:
 
 - industry
 - company size
 - location
-- roles and seniority
+- founded year and technologies
 
 The API supports two modes:
 
-**Database Mode — fast and cost-efficient**  
+**Database Mode: fast and cost-efficient**  
 Best for large lists and recurring workflows.
 
-**Realtime Mode — maximum data freshness**  
+**Realtime Mode: maximum data freshness**  
 Best for targeted searches and time-sensitive signals.
 
-<Card title="Use Case: ICP-Based Search for Sales Teams" icon="lightbulb" href="/use-cases/icp-search-sales-team">
-  Learn how sales teams use Database and Realtime modes
+Company search returns companies only.
+
+<Card title="Use Case: Data Discovery" icon="lightbulb" href="/use-cases/api/data-discovery">
+  Learn how teams build company lists with Database and Realtime modes
 </Card>
 
-### Contact and Company Enrichment
+### Company Enrichment
 
 **What this gives you**  
-If you already have partial or outdated data, the API allows you to enrich and refresh contact and company profiles.
+If you already have partial or outdated company data, the API lets you enrich and refresh company profiles.
 
 You can:
 
 - keep your CRM up to date
-- enrich profiles before outreach
-- work with LinkedIn URLs, domains, or internal IDs
+- enrich accounts before outreach
+- work with domains, company names, LinkedIn company pages, or Generect IDs
 
 Available options:
 
 - fast enrichment from cache (Database)
 - ultra-fresh data retrieval (Realtime)
 
-<Card title="Use Case: Contact Enrichment for Customer Success" icon="lightbulb" href="/use-cases/contact-enrichment-customer-success">
-  Learn how Customer Success teams keep CRM data up-to-date
+<Card title="Use Case: Data Enrichment" icon="lightbulb" href="/use-cases/api/data-enrichment">
+  Learn how teams keep company data up to date
 </Card>
 
 ### Email Finding and Validation
 
 **What this gives you**  
-The API allows you to:
+The API lets you:
 
-- find corporate email addresses
+- find a work email from a first name, a last name and a company domain
 - validate deliverability
 - reduce bounce rate and sender reputation risks
 
 You only pay if a valid email is found.
 
 <Card title="Use Case: Email Finding for Marketing Campaigns" icon="lightbulb" href="/use-cases/email-finding-marketing">
-  Learn how marketing teams generate and validate emails
-</Card>
-
-### Phone Number Discovery
-
-**What this gives you**
-For workflows where direct contact matters, the API allows you to find phone numbers for contacts.
-You are charged only if a phone number is found.
-
-<Card title="Use Case: Phone Number Discovery for Recruiting" icon="lightbulb" href="/use-cases/phone-discovery-recruiting">
-  Learn how recruiting teams find direct contact numbers
+  Learn how marketing teams find and validate emails
 </Card>
 
 ### Usage and Cost Control

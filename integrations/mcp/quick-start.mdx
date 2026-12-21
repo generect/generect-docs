@@ -3,7 +3,7 @@ title: Local MCP (npx)
 description: "Quick guide to use Generect MCP with local installation"
 ---
 
-Our MCP server provides integration between the **Generect Live API** and any Client that supports MCP (e.g., [Cursor](https://cursor.com/home), [Claude Desktop](https://claude.ai/download), [OpenAI's Responses API](https://platform.openai.com/docs/api-reference/responses)). This allows you to access **Generect's lead search, company search, email generation**, and other tools directly in **natural language workflows**.
+Our MCP server provides integration between the **Generect Live API** and any Client that supports MCP (e.g., [Cursor](https://cursor.com/home), [Claude Desktop](https://claude.ai/download), [OpenAI's Responses API](https://platform.openai.com/docs/api-reference/responses)). This allows you to access **Generect's company search, company enrichment, work email finder and email verification** directly in **natural language workflows**.
 
 <Note>
   <strong>Two integration methods available:</strong>
@@ -59,21 +59,7 @@ Next, add MCP Server configuration to this file. Replace `your-api-key` with you
 
 Restart Claude Desktop to apply changes. After that you will see `generect-api` MCP as active in `Search and tools` dropdown.
 
-After some message where Claude decides to (for example) search leads, you will be prompted to allow the use of external tool.
-
-<img
-  src="/media/claude-prompt.png"
-  alt="claude-prompt"
-  className="rounded-lg"
-/>
-
-Here is response of example, where Claude automaticlly analyzed LinkedIn profile (some sensitive information was hidden)
-
-<img
-  src="/media/response-example.png"
-  alt="response-example"
-  className="rounded-lg"
-/>
+When Claude decides to use a Generect tool (for example, to search companies), it asks you to allow the external tool first.
 
 ---
 
@@ -105,6 +91,7 @@ Read [Cursor Docs](https://docs.cursor.com/en/context/mcp) for more info.
 
 # Available Tools
 
-The server exposes 21 tools: counting, search, enrichment, email and phone
-lookup, bulk jobs, webhooks and account balance. Every tool, what it costs and
-the order to call them in: [MCP tools and what they cost](/integrations/mcp/tools).
+The server gives you tools to count, search and enrich companies, find and
+verify work emails, run bulk jobs, manage webhooks and check your balance. Every
+tool, what it costs and the order to call them in:
+[MCP tools and what they cost](/integrations/mcp/tools).
