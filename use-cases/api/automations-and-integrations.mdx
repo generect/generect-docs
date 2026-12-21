@@ -2,7 +2,7 @@
 title: Automations and integrations
 ---
 
-### 1\. AI agent automatically processes new leads end-to-end
+### 1\. AI agent qualifies new accounts end to end
 
 **Who it's for**
 
@@ -10,31 +10,31 @@ AI agent developers, automation builders, sales ops teams.
 
 **Problem**
 
-Sales teams manually process inbound leads: check if they match ICP, find emails, add to CRM. This takes hours and doesn't scale.
+Sales teams process inbound sign-ups and form fills by hand: check whether the company matches the ICP, look up its details, add it to the CRM. This takes hours and does not scale.
 
 **What Generect enables**
 
-Generect API becomes a data layer for AI agents — agent pulls leads, scores them, gets emails, pushes to CRM without human involvement.
+Generect API becomes a company data layer for AI agents: the agent enriches the company, scores it against your ICP, finds a work email when it has a name, and pushes the result to the CRM without human involvement.
 
 **How it works**
 
-1. Agent triggers on new lead signal (form fill, signup, etc.)
-2. Calls `POST /preview/leads/` to check ICP match
-3. Calls `POST /email/find/` for qualified leads only
-4. Pushes enriched contact to CRM via their API
-5. Notifies sales team in Slack
+1. Agent triggers on a new signal (form fill, signup, etc.) that carries a company domain
+2. Calls `POST /enrich/database/company/` with the domain to check the ICP match (industry, size, location)
+3. For qualified companies, calls `POST /email/find/` with the first name and last name from the form and the company domain
+4. Pushes the enriched record to the CRM via its API
+5. Notifies the sales team in Slack
 
 **Input data**
 
-ICP filters, lead\_id, CRM credentials
+Company domain, first name and last name from the form, CRM credentials
 
 **Outcome**
 
-- Fully automated lead qualification pipeline
+- Fully automated account qualification
 - No manual research needed
-- Sales team gets only pre-qualified, enriched leads
+- Sales team gets only qualified, enriched accounts
 
-### 2\. AI agent pre-screens leads before spending credits (Preview API)
+### 2\. AI agent screens companies before spending credits (Search API)
 
 **Who it's for**
 
@@ -42,30 +42,30 @@ AI agent developers, automation builders, no-code platforms.
 
 **Problem**
 
-AI agents processing large ICP queries spend credits on every lead — including irrelevant ones. No way to "pre-screen" before committing budget.
+AI agents running broad ICP queries can spend credits on every company, including irrelevant ones.
 
 **What Generect enables**
 
-Agent calls Preview to get a broad list, applies its own logic (scoring, deduplication, CRM matching), then enriches only the best matches.
+The agent sizes the market for free, browses free thin rows, applies its own logic (scoring, deduplication, CRM matching), then enriches only the best matches.
 
 **How it works**
 
-1. Agent sends broad ICP to `POST /preview/leads/`
-2. Gets 100+ masked leads for free
-3. Agent scores leads by title \+ seniority \+ industry match
-4. Enriches only top 10-20 via `POST /enrich/database/lead/`
+1. Agent calls `POST /search/database/companies/count/` (free) to size the market
+2. Calls `POST /search/database/companies/` with `detail: "thin"` to browse companies for free, up to a daily quota
+3. Scores companies by industry, size and location
+4. Enriches only the top 10 to 20 via `POST /enrich/database/company/`
 
 **Input data**
 
-ICP filters, lead\_id for enrichment
+ICP filters, company IDs for enrichment
 
 **Outcome**
 
-- 5-10x lower spend per qualified lead
-- Agent autonomy in lead qualification
-- No wasted credits on irrelevant contacts
+- Lower spend per qualified account
+- Agent autonomy in account qualification
+- No wasted credits on irrelevant companies
 
-### 3\. No-code automation: new signup → enrichment → CRM
+### 3\. No-code automation: new signup → company enrichment → CRM
 
 **Who it's for**
 
@@ -73,94 +73,63 @@ Growth teams, marketers, ops teams using Make, n8n, Zapier.
 
 **Problem**
 
-When a new user signs up, teams manually look them up to understand who they are. Slow, inconsistent, doesn't scale.
+When a new user signs up, teams look up their company by hand to understand who the customer is. Slow, inconsistent, does not scale.
 
 **What Generect enables**
 
-Connect Generect to your automation platform via API. New signup triggers enrichment — and full profile lands in CRM automatically.
+Connect Generect to your automation platform via API. A new signup triggers company enrichment from the email domain, and the company profile lands in the CRM automatically.
 
 **How it works**
 
 1. Trigger: new signup in your product
-2. Make/n8n calls `POST /enrich/database/lead/` with email
-3. Gets full profile: title, company, seniority, industry
-4. Updates CRM record automatically
-5. Routes to right sales rep based on company size
+2. Make or n8n takes the domain of the signup email and calls `POST /enrich/database/company/` with it
+3. Gets the company profile: industry, headcount, location
+4. Updates the CRM record automatically
+5. Routes to the right sales rep based on company size
 
 **Input data**
 
-Email from signup form
+Company domain from the signup email
 
 **Outcome**
 
-- Every new signup enriched in seconds
+- Every new signup's company enriched in seconds
 - CRM always up to date
-- Automatic lead routing and scoring
+- Automatic routing by company size and industry
 
 ### 4\. Generect as a data source for outreach platforms
 
 **Who it's for**
 
-Outbound agencies, SDR teams using Instantly, Lemlist, Apollo, Smartlead.
+Outbound agencies and teams using Instantly, Lemlist, Smartlead or similar tools.
 
 **Problem**
 
-Outreach platforms need fresh, verified lead lists. Teams manually export/import data between tools — error-prone and time-consuming.
+Outreach platforms need verified email lists. Teams export and import data between tools by hand, which is error-prone and slow.
 
 **What Generect enables**
 
-Build a pipeline: Generect API pulls targeted leads → validates emails → exports directly into your outreach tool via their API.
+Build a pipeline: Generect finds target companies, finds work emails for the names you already have, validates them, and exports directly into your outreach tool via its API.
 
 **How it works**
 
-1. Call `POST /search/database/leads/` with ICP
-2. Bulk validate emails via `POST /email/validate/`
-3. Filter valid contacts
-4. Push to outreach platform via their API
-5. Launch campaign
+1. Call `POST /search/database/companies/` with your ICP to get target companies and their domains
+2. For the names you have at those companies, call `POST /email/find/bulk/` with `first_name`, `last_name` and `domain`
+3. Validate any other addresses via `POST /email/validate/`
+4. Push valid emails to the outreach platform via its API
+5. Launch the campaign
 
 **Input data**
 
-ICP filters, outreach platform API credentials
+ICP filters, names and company domains, outreach platform API credentials
 
 **Outcome**
 
-- Fresh, verified leads flowing directly into campaigns
+- Verified emails flowing directly into campaigns
 - No manual CSV exports
 - Higher deliverability from pre-validated emails
 
-### 5\. Enrich CRM contacts with phone numbers for Customer Success
-
-**Who it's for**
-
-Customer success teams, account managers.
-
-**Problem**
-
-Existing CRM contacts lack phone numbers. CS teams need direct lines for renewals and upsells but don't want to pay for numbers that can't be found.
-
-**What Generect enables**
-
-Use existing `lead_id` or name + company from CRM to find phone numbers. Only pay for successful lookups.
-
-**How it works**
-
-1. Export contacts from CRM
-2. For each contact, call `POST /phone/find/` with available identifiers
-3. Update CRM with found numbers
-4. Zero cost for contacts where phone was not found
-
-**Input data**
-
-`lead_id`, or `first_name` + `last_name` + company
-
-**Outcome**
-
-- Enriched CRM with direct phone numbers
-- Better reach rates for CS calls
-- Cost-effective — no payment for missing data
-
-### 6\. Get notified when async jobs complete (Webhooks API)
+### 5\. Get notified when async jobs complete (Webhooks API)
 
 **Who it's for**
 
@@ -172,12 +141,12 @@ Polling every bulk job wastes requests and adds delay. Teams need their systems 
 
 **What Generect enables**
 
-Register a webhook endpoint and receive async notifications when bulk email, bulk phone, or enrich jobs complete.
+Register a webhook endpoint and receive async notifications when bulk email find or bulk company enrich jobs complete.
 
 **How it works**
 
 1. Register your endpoint with `POST /webhooks/`
-2. Subscribe to events such as `email.find.bulk.completed` or `phone.find.bulk.completed`
+2. Subscribe to events such as `email.find.bulk.completed` or `enrich.company.bulk.completed`
 3. Verify incoming requests with the webhook signature
 4. Process completed job results in your system
 

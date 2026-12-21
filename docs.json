@@ -119,17 +119,6 @@
                   "api-reference/endpoint/enrich/enrich-database-companies-bulk",
                   "api-reference/endpoint/enrich/get-companies-bulk"
                 ]
-              },
-              {
-                "group": "Leads",
-                "icon": "user",
-                "pages": [
-                  "api-reference/endpoint/enrich/enrich-realtime-lead",
-                  "api-reference/endpoint/enrich/enrich-database-lead",
-                  "api-reference/endpoint/enrich/enrich-realtime-leads-bulk",
-                  "api-reference/endpoint/enrich/enrich-database-leads-bulk",
-                  "api-reference/endpoint/enrich/get-leads-bulk"
-                ]
               }
             ]
           },
@@ -146,58 +135,17 @@
                   "api-reference/endpoint/search/count-database-companies",
                   "api-reference/endpoint/search/technologies"
                 ]
-              },
-              {
-                "group": "Leads",
-                "icon": "user",
-                "pages": [
-                  "api-reference/endpoint/search/realtime-leads",
-                  "api-reference/endpoint/search/database-leads",
-                  "api-reference/endpoint/search/count-realtime-leads",
-                  "api-reference/endpoint/search/count-database-leads",
-                  {
-                    "group": "Preview",
-                    "icon": "eye",
-                    "pages": [
-                      "api-reference/endpoint/preview/preview-leads",
-                      "api-reference/endpoint/preview/count-preview-leads"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Company-Leads",
-                "icon": "building-user",
-                "pages": [
-                  "api-reference/endpoint/search/realtime-company-leads",
-                  "api-reference/endpoint/search/database-company-leads",
-                  "api-reference/endpoint/search/count-database-company-leads"
-                ]
               }
             ]
           },
           {
-            "group": "Contacts",
+            "group": "Email",
+            "icon": "envelope",
             "pages": [
-              {
-                "group": "Email",
-                "icon": "envelope",
-                "pages": [
-                  "api-reference/endpoint/emails/email-finder",
-                  "api-reference/endpoint/emails/email-finder-bulk",
-                  "api-reference/endpoint/emails/get-email-finder-bulk",
-                  "api-reference/endpoint/emails/email-validation"
-                ]
-              },
-              {
-                "group": "Phone",
-                "icon": "phone",
-                "pages": [
-                  "api-reference/endpoint/phone/phone-finder",
-                  "api-reference/endpoint/phone/phone-finder-bulk",
-                  "api-reference/endpoint/phone/get-phone-finder-bulk"
-                ]
-              }
+              "api-reference/endpoint/emails/email-finder",
+              "api-reference/endpoint/emails/email-finder-bulk",
+              "api-reference/endpoint/emails/get-email-finder-bulk",
+              "api-reference/endpoint/emails/email-validation"
             ]
           },
           {
@@ -274,10 +222,8 @@
             "group": "SaaS",
             "pages": [
               "use-cases/saas/introduction",
-              "use-cases/saas/lead-search",
               "use-cases/saas/company-search",
-              "use-cases/saas/verify-emails",
-              "use-cases/saas/find-contacts"
+              "use-cases/saas/verify-emails"
             ]
           },
           {
@@ -293,10 +239,8 @@
           {
             "group": "MCP",
             "pages": [
-              "use-cases/mcp/target-prospects",
               "use-cases/mcp/account-sourcing",
-              "use-cases/mcp/email-generation",
-              "use-cases/mcp/profile-lookup"
+              "use-cases/mcp/email-generation"
             ]
           }
         ]
@@ -311,5 +255,139 @@
       "apiKey": "phc_oZ9t9NRDaaMw82GikzAbFGwstRHRyY45U8g5T8sfi6rv",
       "apiHost": "https://eu.i.posthog.com"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/api-reference/endpoint/enrich/enrich-database-lead",
+      "destination": "/api-reference/endpoint/enrich/enrich-database-company"
+    },
+    {
+      "source": "/api-reference/endpoint/enrich/enrich-realtime-lead",
+      "destination": "/api-reference/endpoint/enrich/enrich-realtime-company"
+    },
+    {
+      "source": "/api-reference/endpoint/enrich/enrich-database-leads-bulk",
+      "destination": "/api-reference/endpoint/enrich/enrich-database-companies-bulk"
+    },
+    {
+      "source": "/api-reference/endpoint/enrich/enrich-realtime-leads-bulk",
+      "destination": "/api-reference/endpoint/enrich/enrich-realtime-companies-bulk"
+    },
+    {
+      "source": "/api-reference/endpoint/enrich/get-leads-bulk",
+      "destination": "/api-reference/endpoint/enrich/get-companies-bulk"
+    },
+    {
+      "source": "/api-reference/endpoint/phone/phone-finder",
+      "destination": "/api-reference/endpoint/emails/email-finder"
+    },
+    {
+      "source": "/api-reference/endpoint/phone/phone-finder-bulk",
+      "destination": "/api-reference/endpoint/emails/email-finder-bulk"
+    },
+    {
+      "source": "/api-reference/endpoint/phone/get-phone-finder-bulk",
+      "destination": "/api-reference/endpoint/emails/get-email-finder-bulk"
+    },
+    {
+      "source": "/api-reference/endpoint/preview/preview-leads",
+      "destination": "/api-reference/endpoint/search/database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/preview/count-preview-leads",
+      "destination": "/api-reference/endpoint/search/count-database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/database-leads",
+      "destination": "/api-reference/endpoint/search/database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/count-database-leads",
+      "destination": "/api-reference/endpoint/search/count-database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/realtime-leads",
+      "destination": "/api-reference/endpoint/search/realtime-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/count-realtime-leads",
+      "destination": "/api-reference/endpoint/search/count-realtime-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/database-company-leads",
+      "destination": "/api-reference/endpoint/search/database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/count-database-company-leads",
+      "destination": "/api-reference/endpoint/search/count-database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/search/realtime-company-leads",
+      "destination": "/api-reference/endpoint/search/realtime-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/leads/get-lead-by-link",
+      "destination": "/api-reference/endpoint/enrich/enrich-realtime-company"
+    },
+    {
+      "source": "/api-reference/endpoint/leads/get-list-of-leads-by-icp",
+      "destination": "/api-reference/endpoint/search/database-companies"
+    },
+    {
+      "source": "/api-reference/endpoint/leads/count-leads-by-icp",
+      "destination": "/api-reference/endpoint/search/count-database-companies"
+    },
+    {
+      "source": "/use-cases/mcp/profile-lookup",
+      "destination": "/use-cases/mcp/email-generation"
+    },
+    {
+      "source": "/use-cases/mcp/target-prospects",
+      "destination": "/use-cases/mcp/account-sourcing"
+    },
+    {
+      "source": "/use-cases/mcp/advanced-workflow",
+      "destination": "/use-cases/mcp/account-sourcing"
+    },
+    {
+      "source": "/use-cases/saas/lead-search",
+      "destination": "/use-cases/saas/company-search"
+    },
+    {
+      "source": "/use-cases/saas/find-contacts",
+      "destination": "/docs/email-finder"
+    },
+    {
+      "source": "/use-cases/contact-enrichment-customer-success",
+      "destination": "/use-cases/api/data-enrichment"
+    },
+    {
+      "source": "/use-cases/finding-newborn-founders",
+      "destination": "/use-cases/saas/company-search"
+    },
+    {
+      "source": "/use-cases/icp-search-engineering-leads",
+      "destination": "/use-cases/saas/company-search"
+    },
+    {
+      "source": "/use-cases/icp-search-sales-team",
+      "destination": "/use-cases/saas/company-search"
+    },
+    {
+      "source": "/use-cases/personas-sdr-workflow",
+      "destination": "/use-cases/saas/company-search"
+    },
+    {
+      "source": "/use-cases/phone-discovery-recruiting",
+      "destination": "/docs/email-finder"
+    },
+    {
+      "source": "/use-cases/preview-search-saas-platform",
+      "destination": "/use-cases/saas/company-search"
+    },
+    {
+      "source": "/use-cases/exclude-lists-use-cases",
+      "destination": "/docs/exclude-lists"
+    }
+  ]
 }

@@ -6,17 +6,15 @@ description: "Every tool the Generect MCP server exposes, whether it spends cred
 The MCP server is a thin, honest wrapper over the Generect API. Two rules make it
 safe to hand to an autonomous agent:
 
-1. **Sizing an audience is free.** You can learn how many people match an ICP, and
-   what pulling them would cost, without spending anything.
+1. **Sizing a market is free.** You can learn how many companies match your filters,
+   and what pulling them would cost, without spending anything.
 2. **Every response reports what it actually cost.** Each tool returns a `cost`
    block containing the API's own `meta.amount_charged`, so an agent telling a
    human what it spent is quoting the biller, not guessing.
 
 <Info>
-  This page describes MCP server **0.15.0**: `normalize_profile_url` took over
-  from `resolve_profile` (still accepted as an alias) in 0.15.0, interactive
-  results arrived in 0.12.0, the five webhook tools replaced `manage_webhooks` in 0.13.0, and
-  resources, prompts and the vocabulary guard date from 0.9.0. Remote users
+  This page describes MCP server **0.15.0** and lists the tools for companies,
+  work emails, bulk jobs, webhooks and your account. Remote users
   (`https://mcp.generect.com/mcp`) are always on the deployed version. Local
   users should run `npx generect-ultimate-mcp@latest`.
 </Info>
@@ -25,11 +23,9 @@ safe to hand to an autonomous agent:
 
 | Tool | What it gives you |
 |------|-------------------|
-| `count_leads` | How many leads match, plus the cost of the next step at **your** account's rates |
-| `preview_leads` with `count_only: true` | A second opinion on the count from the Preview index. Free, and the two indexes do disagree, so it is worth asking both |
-| `count_companies` | The same, for companies |
+| `count_companies` | How many companies match, plus the cost of the next step at **your** account's rates |
 | `get_balance` | Balance and your real per-operation prices. `include_usage` adds spend broken down by operation; `include_token_analytics` adds per-API-token request counts, which answers "which integration is making these calls?" |
-| `search_leads`, `search_companies` with `detail: "thin"` | Thin rows (who, role, where, which company) up to a daily per-account quota. Never billed: a spent quota is refused with a `429`, and a thin search is never sent to realtime (asking for both is an error) |
+| `search_companies` with `detail: "thin"` | Thin company rows up to a daily per-account quota. Thin rows carry no domain: `enrich_company` adds it for the companies you keep. Never billed: a spent quota is refused with a `429`, and a thin search is never sent to realtime (asking for both is an error) |
 | `get_bulk_job` | Status and results of a bulk job (the work was billed at submit time) |
 | `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook` | Manage the endpoints that receive bulk-job completion events, one tool per operation |
 | `health` | Liveness and credential check. It touches no data endpoint, so it is safe for monitors |
@@ -38,48 +34,30 @@ safe to hand to an autonomous agent:
 
 | Tool | Billed |
 |------|--------|
-| `count_leads`, `count_companies` with `mode: "realtime"` | a flat \$0.04 per count at the standard price, even when the count is 0. Without `mode: "realtime"` a count is free |
-| `preview_leads` | \$0.002 per returned row, from the separate Preview index. To browse people for free, use thin rows from `search_leads` (above) while the daily quota lasts |
-| `normalize_profile_url` | \$0.0005 per converted profile URL. Converts a Sales Navigator link or an internal LinkedIn ID link (`/in/ACwAA…`) into the standard profile URL, up to 50 per call, and returns the id the enrich and email tools accept. A link that cannot be converted is free; duplicates in one batch are billed per row. `resolve_profile`, the name before 0.15.0, still works as an alias |
-| `search_leads` | per returned row with `detail: "full"` or `mode: "realtime"`. Without `detail` a search returns free thin rows while the quota lasts, then continues with full rows billed per row and says so in `thin_unavailable`; with `mode: "auto"` (the default) it can also escalate to realtime for a filter the database lacks |
-| `search_companies` | the same as `search_leads` |
-| `enrich_lead` / `get_lead_by_url` | per record found (not found is free) |
+| `count_companies` with `mode: "realtime"` | a flat \$0.04 per count at the standard price, even when the count is 0. Without `mode: "realtime"` a count is free |
+| `search_companies` | per returned row with `detail: "full"` or `mode: "realtime"`. Without `detail` a search returns free thin rows while the quota lasts, then continues with full rows billed per row and says so in `thin_unavailable`; with `mode: "auto"` (the default) it can also escalate to realtime for a filter the database lacks |
 | `enrich_company` | per record found (not found is free) |
-| `generate_email` | per **valid** email found (a miss, and a "Probably valid" address, `email_status` `catchall_unverified`, are free) |
+| `generate_email` | per **valid** email found (a miss, and a "Probably valid" address, `email_status` `catchall_unverified`, are free). Input: a first name, a last name and the company domain (a middle name is optional) |
 | `validate_email` | per email **submitted**: every address, whatever the verdict |
-| `find_phone` | per phone found (the most expensive operation) |
-| `start_bulk_job` | per record, and the worst case is **reserved at submit time** |
+| `start_bulk_job` | per record, and the worst case is **reserved at submit time**. Job types: `email_find` (each item: `first_name`, `last_name`, `domain`) and `enrich_companies` (each item: a company `id`, LinkedIn company page, `domain` or `name`) |
 
 Exact per-operation prices for your account are in
 [billing settings](https://app.generect.com/settings/billing), and `get_balance`
 returns them too. See [Pricing](/billing/pricing) for the list rates.
 
-## Filter values are matched exactly, and two of them are not validated
+## Filter values are matched exactly
 
 This is the most expensive thing to get wrong, so it is worth stating plainly.
-The search endpoints do **not** validate all filters the same way:
+Company filters are matched by exact name. `industries: ["Fintech"]` is not a
+LinkedIn industry, so it cannot match the companies you meant.
 
-| Filter | An unknown value |
-|--------|------------------|
-| `locations`, `company_headcounts`, `company_types` | rejected with `400`, naming the field |
-| `company_industries`, `seniorities` | **accepted: 0 results, no charge, no error** |
-
-`company_industries: ["Fintech"]` is not a LinkedIn industry, so it matches
-nothing and you get a perfectly successful count of **zero**. That is
-indistinguishable from a real empty audience, and it is how an agent ends up
-telling a user "there is nobody like that" when the truth is "that is not the
-name of an industry".
-
-From 0.9.0 the MCP server checks these values before it sends anything:
+The MCP server checks these values before it sends anything:
 
 - an unknown **industry**, headcount bucket or company type is refused locally,
   with the closest valid names: `Fintech` → `Financial Services`,
   `50-200` → `51-200`. Nothing is sent and nothing is charged;
 - a value that is merely mis-spelled or mis-cased is **corrected**
   (`software development` → `Software Development`), because matching is exact;
-- an unknown **seniority** or job function is a warning rather than a refusal:
-  the engine does match loosely (`Owner` finds people even though the canonical
-  label is `Owner / Partner`);
 - `allow_unlisted_values: true` overrides the check, for the case where the API
   has gained a value the server's snapshot does not have yet.
 
@@ -91,8 +69,6 @@ list once instead of guessing:
 | Resource | Contents |
 |----------|----------|
 | `generect://vocabulary/industries` | all 434 industry names, each with its parent |
-| `generect://vocabulary/seniorities` | canonical seniority labels |
-| `generect://vocabulary/functions` | job functions (realtime only) |
 | `generect://vocabulary/company-types` | company types |
 | `generect://vocabulary/headcounts` | headcount buckets |
 | `generect://vocabulary/follower-ranges` | follower buckets (realtime only) |
@@ -100,12 +76,6 @@ list once instead of guessing:
 | `generect://account/balance` | balance and month-to-date usage |
 
 Reading a resource is free and touches no data endpoint.
-
-### Prompts
-
-The server also ships workflow prompts, which appear as slash commands in
-clients that support them: `size_an_audience`, `build_prospect_list`,
-`enrich_my_list`, `spend_report`. Each starts from the free step.
 
 ## Spend ceiling
 
@@ -120,9 +90,9 @@ its whole cost at submit time and cannot be called back.
 
 ## Database or realtime
 
-Every search and enrich exists in two modes: cached `database` (sub-second,
-cheaper, **free counts**, core filters) and `realtime`, a real-time lookup
-(5 to 60 seconds, pricier, billable counts, every filter). See
+Company search and company enrichment exist in two modes: cached `database`
+(sub-second, cheaper, **free counts**, core filters) and `realtime`, a real-time
+lookup (5 to 60 seconds, pricier, billable counts, every filter). See
 [Database vs Real-time](/api-reference/database-vs-realtime).
 
 Tools take a `mode` parameter:
@@ -133,25 +103,26 @@ Tools take a `mode` parameter:
 | `database` | Never escalates. An unsupported filter comes back as an error, not a larger bill. |
 | `realtime` | Goes straight to the real-time lookup. |
 
-Counting is deliberately stricter: a realtime count costs money, so `count_leads`
-and `count_companies` never run one implicitly. If your filters need the
-real-time lookup, the tool returns the blocking filter names and the price, and waits for
+Counting is deliberately stricter: a realtime count costs money, so
+`count_companies` never runs one implicitly. If your filters need the real-time
+lookup, the tool returns the blocking filter names and the price, and waits for
 you to ask again with `mode: "realtime"`.
 
 ## The order to call things in
 
 ```text
-read generect://vocabulary/industries   free            → get the filter names exactly right
-count_leads                             free            → is this audience big enough to be worth anything?
-search_leads  detail "thin"             free            → who is actually in it? keep the ids that fit
-search_leads (detail "full")            per row         → full records, only for the rows you decided to keep
-generate_email                          per valid email → contact details for those ids only
-get_balance                             free            → report the exact spend back to the user
+read generect://vocabulary/industries   free                 → get the filter names exactly right
+count_companies                         free                 → is this market big enough to be worth anything?
+search_companies  detail "thin"         free                 → which companies are in it? keep the ids that fit
+enrich_company                          per record found     → domain, size and headquarters for the companies you kept
+generate_email                          per valid email      → a work email from a first name, a last name and the company domain
+validate_email                          per email submitted  → check an address before you send to it
+get_balance                             free                 → report the exact spend back to the user
 ```
 
-Records carry a stable `id` across preview, search and enrich, so once a lead is
-in your list you never have to search for them again: pass the `id` to
-`enrich_lead`, `generate_email` or `find_phone` directly.
+Company records carry a stable `id` across search and enrich, so once a company
+is in your list you never have to search for it again: pass the `id` to
+`enrich_company` directly.
 
 <Tip>
   For repeatable or scheduled work, submit up to 50 records with `start_bulk_job`
@@ -169,18 +140,16 @@ get the same text and structured results as before.
 
 | Tool | What you see |
 |------|--------------|
-| `count_leads`, `count_companies` | The audience size, your filters, what the next step costs at your prices, and a button to see the first 25 |
-| `search_leads`, `preview_leads` | The top people in the card; open all of them as a table, filter, select, and find work emails right there |
-| `search_companies` | Company cards and a table, with a one-click ask for decision makers at them |
-| `enrich_lead`, `get_lead_by_url`, `enrich_company` | A profile card with the experience timeline and a find-email button |
+| `count_companies` | The market size, your filters, what the next step costs at your prices, and a button to see the first 25 |
+| `search_companies` | Company cards and a table |
+| `enrich_company` | A company card |
 | `get_balance` | Balance, this month's spend and your per-operation prices |
 | `generate_email` | Which emails were found and what it cost |
 
 Money inside the cards follows the same rules as the tools:
 
-- **Nothing paid happens on the first click.** "Find emails" first reads your
-  real email price, shows the maximum for the people you selected, and spends
-  only after you confirm. A miss is free.
+- **Nothing paid happens on the first click.** A paid action first reads your
+  real price, shows the maximum, and spends only after you confirm. A miss is free.
 - **Found emails go back to Claude**, so "write to them" works without asking
   again. With a test key they are marked as fictional.
 - **Claude asks before tools that can charge.** Only tools that are free by
@@ -193,7 +162,14 @@ Money inside the cards follows the same rules as the tools:
 - **Webhook changes are confirmed every time.** `create_webhook`,
   `update_webhook` and `delete_webhook` are marked destructive, so Claude asks
   before each call. A bulk-job completion event carries the job's results
-  (emails, phones, records), so these tools decide where your paid data is sent.
+  (emails, company records), so these tools decide where your paid data is sent.
+
+## Errors
+
+A request for data this account does not include comes back as HTTP `403` with
+`code` `leads_off`. The tool returns the API's message: your account can search
+and enrich companies, and find or verify a work email from a first name, a last
+name and a company domain. Company search returns companies only.
 
 ## When to use the REST API instead
 

@@ -4,10 +4,24 @@ openapi: post /api/v1/email/find/bulk/
 ---
 
 ## Use Case:
-Start an asynchronous bulk job to find verified work emails for many leads (up to 50 per request).
+Start an asynchronous bulk job to find verified work emails for up to 50 names per request.
+
+## Request
+Send a `leads` array. Each item has `first_name`, `last_name` and `domain` (the company's website domain); `middle_name` is optional.
+
+```json
+{
+  "leads": [
+    { "first_name": "Jordan", "last_name": "Ellis", "domain": "microsoft.com" },
+    { "first_name": "Morgan", "last_name": "Lee", "domain": "salesforce.com" }
+  ]
+}
+```
+
+Poll the job with [Get bulk job](/api-reference/endpoint/emails/get-email-finder-bulk), or register a [webhook](/api-reference/endpoint/webhooks/overview) for `email.find.bulk.completed`.
 
 ## Pricing
-This is a billable endpoint — you are charged only for each valid email found. If no email is found, the request is free.
+This is a billable endpoint: you are charged only for each valid email found. If no email is found, the request is free.
 
 A "Probably valid" address (`email_status: catchall_unverified`: a catch-all domain, mailbox not confirmed) is returned free and is not counted in `amount_charged`.
 

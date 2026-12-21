@@ -1,6 +1,12 @@
 # Generect Documentation
 
-Source for [docs.generect.com](https://docs.generect.com) — the documentation site for the Generect real-time B2B contact and company data API. Built with [Mintlify](https://mintlify.com).
+Source for [docs.generect.com](https://docs.generect.com), the documentation site for the Generect B2B company data and work email API. Built with [Mintlify](https://mintlify.com).
+
+## Scope of the public docs
+
+Since 21.12.2026 (PRO-2525) the public docs describe company search and enrichment, the work email finder from a first name, a last name and a company domain, email validation, accounts, billing, webhooks and MCP. People endpoints (lead search and enrich, preview, company-leads, phone finder, the email finder by lead ID or LinkedIn link) are not documented here. The API still serves them to the accounts that have lead data access; those clients received an archived copy of the docs as of 18.12.2026. Other accounts get `403` with `code` `leads_off`, which `api-reference/errors.mdx` describes.
+
+Do not add people endpoints, people schemas or people use cases back. Removed pages redirect to the nearest company or email page through `redirects` in `docs.json`.
 
 ## Structure
 

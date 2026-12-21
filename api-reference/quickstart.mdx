@@ -1,24 +1,24 @@
 ---
 title: 'Quickstart'
 icon: 'rocket'
-description: 'Your first leads and a verified email in five minutes'
+description: 'Your first companies and a verified work email in five minutes'
 ---
 
-Grab your API token from [Settings → API](https://app.generect.com/settings/api), then run the three calls below: size the audience for free, pull real leads from the cached database, and reveal a verified email.
+Grab your API token from [Settings → API](https://app.generect.com/settings/api), then run the calls below: size a market for free, pull companies from the cached database, enrich one company, find a work email from a name and a domain, and validate it.
 
 <Tip>
-  Not ready to spend anything? Create a **test key** instead and run the same three calls against the same URLs. Same shapes, same speed, same reported prices, nothing charged. See [Test mode](/api-reference/test-mode).
+  Not ready to spend anything? Create a **test key** instead and run the same calls against the same URLs. Same shapes, same speed, same reported prices, nothing charged. See [Test mode](/api-reference/test-mode).
 </Tip>
 
-## 1. Size your audience — free
+## 1. Size the market for free
 
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://api.generect.com/api/v1/search/database/leads/count/ \
+curl -X POST https://api.generect.com/api/v1/search/database/companies/count/ \
   -H "Authorization: Token YOUR_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"job_titles": ["marketing manager"], "locations": ["Germany"]}'
+  -d '{"industries": ["Software Development"], "headcounts": ["51-200"], "locations": ["Germany"]}'
 ```
 
 ```python Python
@@ -26,13 +26,10 @@ import requests
 
 BASE = "https://api.generect.com/api/v1"
 HEADERS = {"Authorization": "Token YOUR_API_TOKEN"}
+FILTERS = {"industries": ["Software Development"], "headcounts": ["51-200"], "locations": ["Germany"]}
 
-count = requests.post(
-    f"{BASE}/search/database/leads/count/",
-    headers=HEADERS,
-    json={"job_titles": ["marketing manager"], "locations": ["Germany"]},
-).json()
-print(count)  # database counts are free
+count = requests.post(f"{BASE}/search/database/companies/count/", headers=HEADERS, json=FILTERS).json()
+print(count["data"]["results_count"])  # database counts are free
 ```
 
 ```javascript Node.js
@@ -41,79 +38,134 @@ const HEADERS = {
   Authorization: "Token YOUR_API_TOKEN",
   "Content-Type": "application/json",
 };
+const FILTERS = { industries: ["Software Development"], headcounts: ["51-200"], locations: ["Germany"] };
 
-const count = await fetch(`${BASE}/search/database/leads/count/`, {
+const count = await fetch(`${BASE}/search/database/companies/count/`, {
   method: "POST",
   headers: HEADERS,
-  body: JSON.stringify({ job_titles: ["marketing manager"], locations: ["Germany"] }),
+  body: JSON.stringify(FILTERS),
 }).then((r) => r.json());
-console.log(count); // database counts are free
+console.log(count.data.results_count); // database counts are free
 ```
 
 </CodeGroup>
 
-## 2. Pull the leads
+## 2. Search the companies
 
-Same filters against [`/search/database/leads/`](/api-reference/endpoint/search/database-leads) — sub-second, billed per returned result ($0.02 each, see [Pricing](/billing/pricing)). Every response tells you what it cost in `meta.amount_charged`.
+Send the same filters to [`/search/database/companies/`](/api-reference/endpoint/search/database-companies). It answers in under a second and bills per returned company ($0.02 each, see [Pricing](/billing/pricing)). Every response tells you what it cost in `meta.amount_charged`. Company search returns companies only.
 
 <CodeGroup>
 
 ```python Python
 resp = requests.post(
-    f"{BASE}/search/database/leads/",
+    f"{BASE}/search/database/companies/",
     headers=HEADERS,
-    json={"job_titles": ["marketing manager"], "locations": ["Germany"], "limit_by": 10},
+    json={**FILTERS, "limit_by": 10},
 ).json()
 
-leads = resp["data"]["leads"]
-print(len(leads), "leads for", resp["meta"]["amount_charged"], "USD")
+companies = resp["data"]["companies"]
+print(len(companies), "companies for", resp["meta"]["amount_charged"], "USD")
 ```
 
 ```javascript Node.js
-const resp = await fetch(`${BASE}/search/database/leads/`, {
+const resp = await fetch(`${BASE}/search/database/companies/`, {
   method: "POST",
   headers: HEADERS,
-  body: JSON.stringify({ job_titles: ["marketing manager"], locations: ["Germany"], limit_by: 10 }),
+  body: JSON.stringify({ ...FILTERS, limit_by: 10 }),
 }).then((r) => r.json());
 
-const leads = resp.data.leads;
-console.log(leads.length, "leads for", resp.meta.amount_charged, "USD");
+const companies = resp.data.companies;
+console.log(companies.length, "companies for", resp.meta.amount_charged, "USD");
 ```
 
 </CodeGroup>
 
-## 3. Reveal a verified email
+<Tip>Only need to know what a company is and where? Add `"detail": "thin"` and the rows come back free, up to a daily quota. See [Search database companies](/api-reference/endpoint/search/database-companies).</Tip>
 
-Pass a lead from step 2 into [`/email/find/`](/api-reference/endpoint/emails/email-finder). You are billed **only when a valid email is found** — a miss is free.
+## 3. Enrich one company
+
+Pass a domain (or the `id` from step 2) to [`/enrich/database/company/`](/api-reference/endpoint/enrich/enrich-database-company). A company that is not found is not charged.
 
 <CodeGroup>
 
 ```python Python
-lead = leads[0]
+company = requests.post(
+    f"{BASE}/enrich/database/company/",
+    headers=HEADERS,
+    json={"domain": "microsoft.com"},
+).json()
+print(company["data"]["name"], company["data"]["headcount_range"])
+```
+
+```javascript Node.js
+const company = await fetch(`${BASE}/enrich/database/company/`, {
+  method: "POST",
+  headers: HEADERS,
+  body: JSON.stringify({ domain: "microsoft.com" }),
+}).then((r) => r.json());
+console.log(company.data.name, company.data.headcount_range);
+```
+
+</CodeGroup>
+
+## 4. Find a work email
+
+Send a first name, a last name and the company domain to [`/email/find/`](/api-reference/endpoint/emails/email-finder). You are billed **only when a valid email is found**. A miss is free.
+
+<CodeGroup>
+
+```python Python
 email = requests.post(
     f"{BASE}/email/find/",
     headers=HEADERS,
-    json={"lead_id": lead["id"]},
+    json={"first_name": "Jordan", "last_name": "Ellis", "domain": "microsoft.com"},
 ).json()
-print(email)
+print(email["data"]["valid_email"], email["data"]["email_status"])
 ```
 
 ```javascript Node.js
 const email = await fetch(`${BASE}/email/find/`, {
   method: "POST",
   headers: HEADERS,
-  body: JSON.stringify({ lead_id: leads[0].id }),
+  body: JSON.stringify({ first_name: "Jordan", last_name: "Ellis", domain: "microsoft.com" }),
 }).then((r) => r.json());
-console.log(email);
+console.log(email.data.valid_email, email.data.email_status);
 ```
 
 </CodeGroup>
 
-<Tip>Need fresher-than-cache data or advanced filters? Swap `database` → `realtime` in any path — same request shape. See [Database vs Real-time](/api-reference/database-vs-realtime).</Tip>
+## 5. Validate addresses you already have
+
+[`/email/validate/`](/api-reference/endpoint/emails/email-validation) checks deliverability for a list of addresses and bills per address checked.
+
+<CodeGroup>
+
+```python Python
+check = requests.post(
+    f"{BASE}/email/validate/",
+    headers=HEADERS,
+    json={"emails": ["jordan.ellis@microsoft.com"]},
+).json()
+for row in check["data"]:
+    print(row["email"], row["result"], row["catch_all"])
+```
+
+```javascript Node.js
+const check = await fetch(`${BASE}/email/validate/`, {
+  method: "POST",
+  headers: HEADERS,
+  body: JSON.stringify({ emails: ["jordan.ellis@microsoft.com"] }),
+}).then((r) => r.json());
+check.data.forEach((row) => console.log(row.email, row.result, row.catch_all));
+```
+
+</CodeGroup>
+
+<Tip>Need fresher data or more filters? Swap `database` for `realtime` in the search and enrich paths. See [Database vs Real-time](/api-reference/database-vs-realtime).</Tip>
 
 ## Use it from Postman or Insomnia
 
-Import the whole API in one step — every endpoint, schema, and example:
+Import the whole API in one step, with every endpoint, schema, and example:
 
 1. **Postman:** *Import* → *Link* → paste `https://docs.generect.com/api-reference/openapi.yaml`
 2. Set a collection-level `Authorization` header: `Token YOUR_API_TOKEN`
@@ -122,7 +174,7 @@ The same [OpenAPI 3.0 spec](https://docs.generect.com/api-reference/openapi.yaml
 
 ## Before production
 
-- [Errors](/api-reference/errors) — one envelope, retry semantics
-- [Limits](/api-reference/limits) — parallel caps, batch sizes, timeouts
-- [Pricing](/billing/pricing) — what each call costs, No Data No Charge
-- [Migration Guide](/api-reference/migration-guide) — coming from Apollo, Hunter, ZoomInfo, or the legacy API
+- [Errors](/api-reference/errors): one envelope, retry semantics
+- [Limits](/api-reference/limits): parallel caps, batch sizes, timeouts
+- [Pricing](/billing/pricing): what each call costs, No Data No Charge
+- [Migration Guide](/api-reference/migration-guide): coming from Apollo, Hunter, ZoomInfo, or the legacy API

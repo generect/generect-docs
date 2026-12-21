@@ -1,31 +1,29 @@
 ---
 title: 'Migration Guide'
 icon: 'right-left'
-description: 'Moving from Apollo, Hunter, or ZoomInfo — or from our own legacy endpoints — to the Generect API'
+description: 'Moving from Apollo, Hunter, or ZoomInfo, or from our own legacy endpoints, to the Generect API'
 ---
 
 Already integrated with another data provider? Most concepts map directly onto Generect endpoints. Start here, then open the matching endpoint reference for request and response details.
 
-Still comparing providers before you switch? Our guide to the [best B2B data providers for lead generation](https://generect.com/blog/b2b-data-provider/) includes a repeatable 200-record test for match rate, verified-email yield and cost per usable result.
-
 ## Before you map endpoints
 
-A few things work differently on Generect — knowing them up front makes the mapping obvious:
+A few things work differently on Generect. Knowing them up front makes the mapping obvious:
 
 - **Authentication** uses an `Authorization: Token <your_token>` header (the `Token` prefix is required). See [Authentication](/api-reference/authentication).
-- **Pricing is pay-as-you-go credits**, not seats or monthly contact caps. You are billed per returned result, and [no data is never charged](/billing/pay-as-you-go).
-- **Every search and enrich endpoint has two modes** — `database` (cached, sub-second, cheaper) and `realtime` (live lookup, freshest, costs more). You choose per call by swapping `database` ↔ `realtime` in the path. See [Database vs Real-time](/api-reference/database-vs-realtime).
-- **Counts are free in database mode** and billable in real-time mode — size an audience with a free count before paying for results.
+- **Pricing is pay-as-you-go credits**, not seats or monthly caps. You are billed per returned result, and [no data is never charged](/billing/pay-as-you-go).
+- **Company search and company enrichment have two modes:** `database` (cached, sub-second, cheaper) and `realtime` (live lookup, freshest, costs more). You choose per call by swapping `database` and `realtime` in the path. See [Database vs Real-time](/api-reference/database-vs-realtime).
+- **Counts are free in database mode** and billable in real-time mode. Size a market with a free count before paying for results.
+- **The Email Finder takes a first name, a last name and a company domain.** You bring the name; Generect finds and verifies the work address.
+- **Company search returns companies only.** The public API covers company data, work emails from a name and a domain, and email validation.
 
 ## From Apollo
 
 | Apollo | Generect |
 | --- | --- |
-| People Search (`mixed_people/search`) | [`POST /search/{database\|realtime}/leads/`](/api-reference/endpoint/search/database-leads) |
-| People Enrichment / Bulk Match (`people/match`) | [`POST /enrich/{database\|realtime}/lead/`](/api-reference/endpoint/enrich/enrich-database-lead) |
 | Organization Search | [`POST /search/{database\|realtime}/companies/`](/api-reference/endpoint/search/database-companies) |
 | Organization Enrichment (`organizations/enrich`) | [`POST /enrich/{database\|realtime}/company/`](/api-reference/endpoint/enrich/enrich-database-company) |
-| Email reveal (bundled into enrichment) | [`POST /email/find/`](/api-reference/endpoint/emails/email-finder) |
+| Email lookup from a name and a domain | [`POST /email/find/`](/api-reference/endpoint/emails/email-finder) |
 
 ## From Hunter
 
@@ -34,34 +32,29 @@ A few things work differently on Generect — knowing them up front makes the ma
 | Email Finder | [`POST /email/find/`](/api-reference/endpoint/emails/email-finder) |
 | Bulk Email Finder | [`POST /email/find/bulk/`](/api-reference/endpoint/emails/email-finder-bulk) |
 | Email Verifier | [`POST /email/validate/`](/api-reference/endpoint/emails/email-validation) |
-| Domain Search (people at a company) | [`POST /search/{database\|realtime}/company-leads/`](/api-reference/endpoint/search/database-company-leads), then `POST /email/find/` |
-| Company / Person Enrichment | [`POST /enrich/{database\|realtime}/company/`](/api-reference/endpoint/enrich/enrich-database-company) · [`/lead/`](/api-reference/endpoint/enrich/enrich-database-lead) |
+| Company Enrichment | [`POST /enrich/{database\|realtime}/company/`](/api-reference/endpoint/enrich/enrich-database-company) |
 
 ## From ZoomInfo
 
 | ZoomInfo | Generect |
 | --- | --- |
-| Contact Search | [`POST /search/{database\|realtime}/leads/`](/api-reference/endpoint/search/database-leads) |
-| Contact Enrich | [`POST /enrich/{database\|realtime}/lead/`](/api-reference/endpoint/enrich/enrich-database-lead) |
 | Company Search | [`POST /search/{database\|realtime}/companies/`](/api-reference/endpoint/search/database-companies) |
 | Company Enrich | [`POST /enrich/{database\|realtime}/company/`](/api-reference/endpoint/enrich/enrich-database-company) |
-| Phone append | [`POST /phone/find/`](/api-reference/endpoint/phone/phone-finder) |
-
-Weighing the move first? Our guide to [ZoomInfo alternatives](https://generect.com/blog/zoominfo-alternatives/) compares them by buyer job and cost per usable record. It also says what Generect does not replace: ZoomInfo intent and conversation intelligence.
+| Email lookup from a name and a domain | [`POST /email/find/`](/api-reference/endpoint/emails/email-finder) |
 
 <Tip>
-  Records carry a stable `id` across Preview, Search, and Enrich. Find leads with a cheap [Preview](/api-reference/endpoint/preview/preview-leads) or database search, then pass the `id` into Enrich or Email Finder instead of re-sending name and company.
+  Company records carry a stable `id` across Search and Enrich. Find companies with a database search, then pass the `id` into company Enrich instead of re-sending the name or domain.
 </Tip>
 
 ## Migrating from our legacy endpoints
 
-This section maps all legacy `api` endpoints to their `api/v1` replacements.
+This section maps the legacy `api` account, company and email endpoints to their `api/v1` replacements.
 
-- **Base URL** — unchanged: `https://api.generect.com` (only the path structure changed)
-- **Auth** — unchanged: header `Authorization: Token <your_api_token>`
+- **Base URL**, unchanged: `https://api.generect.com` (only the path structure changed)
+- **Auth**, unchanged: header `Authorization: Token <your_api_token>`
 
 <Warning>
-  The four legacy `by_icp` search endpoints are already marked `deprecated` in the API spec. They still work today, but migrate these first.
+  The legacy company `by_icp` search endpoints are already marked `deprecated` in the API spec. They still work today, but migrate these first.
 </Warning>
 
 General changes across all endpoints:
@@ -78,13 +71,13 @@ General changes across all endpoints:
 ### Auth & Account
 
 <AccordionGroup>
-  <Accordion title="1. Token login — retired, no v1 equivalent">
+  <Accordion title="1. Token login: retired, no v1 equivalent">
     |  | Old | New |
     | --- | --- | --- |
     | Method | `POST` | *(none)* |
     | Path | `/api/auth/token/login/` | *(none)* |
 
-    v1 has no login flow — every request authenticates with a static API key from [account settings](https://app.generect.com/settings/billing), sent as `Authorization: Token <key>`. Drop the login call and store the key directly.
+    v1 has no login flow. Every request authenticates with a static API key from [account settings](https://app.generect.com/settings/billing), sent as `Authorization: Token <key>`. Drop the login call and store the key directly.
   </Accordion>
 
   <Accordion title="2. Get account profile">
@@ -100,12 +93,11 @@ General changes across all endpoints:
     | `email` | `data.email` | Unchanged. |
     | `full_name` | `data.name` | Renamed. |
     | `subscription` | `data.plan` | Renamed. |
-    | `balance_platform`, `max_credits`, `blocked_balance_platform` | `data.credits.{balance, used_this_month, monthly_limit}` | Dozens of per-operation `balance_*` fields collapse into one `credits` object. |
-    | `balance_leads_by_icp`, `balance_email_finder`, etc. | — | Removed — see [Usage](/api-reference/endpoint/accounts/get-account-usage) instead. |
-    | — | `data.id` | New: stable account identifier. |
-    | — | `data.preview_tier` | New: `true` while Preview is free for the account — total spend in the current calendar month has reached \$2,000. Not an access flag. |
+    | `balance_platform`, `max_credits`, `blocked_balance_platform` | `data.credits.{balance, used_this_month, monthly_limit}` | Per-operation `balance_*` fields collapse into one `credits` object. |
+    | `balance_companies_by_icp`, `balance_email_finder`, etc. | none | Removed. See [Usage](/api-reference/endpoint/accounts/get-account-usage) instead. |
+    | none | `data.id` | New: stable account identifier. |
 
-    **Example — before / after:**
+    **Example, before and after:**
 
     <CodeGroup>
     ```json Before (legacy)
@@ -115,7 +107,7 @@ General changes across all endpoints:
       "subscription": "Business",
       "balance_platform": 8531,
       "max_credits": 10000,
-      "balance_leads_by_icp": -1719,
+      "balance_companies_by_icp": -101,
       "balance_email_finder": 0
     }
     ```
@@ -127,8 +119,7 @@ General changes across all endpoints:
         "email": "admin@example.com",
         "name": "",
         "plan": "Business",
-        "credits": { "balance": 8531, "used_this_month": 1719, "monthly_limit": 10000 },
-        "preview_tier": true
+        "credits": { "balance": 8531, "used_this_month": 101, "monthly_limit": 10000 }
       }
     }
     ```
@@ -152,8 +143,8 @@ General changes across all endpoints:
     | `results[].amount` | `data.transactions[].credits` | Renamed. |
     | `results[].balance_type` | `data.transactions[].type` | Renamed. |
     | `results[].status` | `data.transactions[].details.status` | Nested. |
-    | `results[].updated_at`, `description`, `after_balance` | — | Removed. |
-    | `count`, `limit`, `offset`, `next`, `previous` | — | Pagination params changed — see full reference. |
+    | `results[].updated_at`, `description`, `after_balance` | none | Removed. |
+    | `count`, `limit`, `offset`, `next`, `previous` | none | Pagination params changed. See the full reference. |
 
     Full reference: [List Transactions](/api-reference/endpoint/accounts/get-account-transactions)
   </Accordion>
@@ -175,81 +166,46 @@ General changes across all endpoints:
   </Accordion>
 </AccordionGroup>
 
-### Search (ICP)
+### Company search (ICP)
 
 <AccordionGroup>
-  <Accordion title="5. Search leads by ICP">
-    |  | Old | New |
-    | --- | --- | --- |
-    | Method | `POST` | `POST` |
-    | Path | `/api/linkedin/leads/by_icp/` | `/api/v1/search/{database\|realtime}/leads/` |
-
-    **Request** — most filters keep their name: `locations`, `company_locations`, `company_headcounts`, `company_types`, `limit_by`, `offset_by`, `exclude_names`, `exclude_ids`, `filter_empty_vars`, `company_link`, `company_id`.
-    
-    New: `job_titles`, `seniorities`, `exclude_locations`, `exclude_company_locations`, `exclude_company_industries`, `exclude_company_headcounts`, `strict`, `company_name` (any mode) and `keywords`, `functions` (realtime mode only) — not required for a straight migration, but available if useful.
-
-    **Request field mapping:**
-
-    | Old field | New field | Notes |
-    | --- | --- | --- |
-    | `lead_industries` | `company_industries` | Renamed. |
-    | `without_company` | — | Removed — omit all company identifiers instead. |
-    | `mentioned_in_news` | — | Removed. LinkedIn retired this filter, so there is no v1 equivalent in either mode. Do not send it. |
-    | `personas`, `changed_jobs`, `posted_on_linkedin`, `groups`, `schools`, `linkedin_filter_link`, `years_in_company`, `years_in_position`, `past_company_names` | same names | Realtime mode only — no longer accepted in `database` mode. In `database` mode replace `personas` with `job_titles` and `seniorities`. |
-
-    **Response:** item field names largely match [Enrich lead](#enrich) (`title`, nested `company` object, etc.), but each item's identifier is returned as `lead_id`, not `id`. `amount` → `meta.amount_charged` (positive now); `status` removed.
-
-    Full reference: [Search leads](/api-reference/endpoint/search/database-leads) · [Realtime](/api-reference/endpoint/search/realtime-leads)
-  </Accordion>
-
-  <Accordion title="6. Count leads by ICP">
-    |  | Old | New |
-    | --- | --- | --- |
-    | Method | `POST` | `POST` |
-    | Path | `/api/linkedin/leads/by_icp/get_count/` | `/api/v1/search/{database\|realtime}/leads/count/` |
-
-    Same request filters as Search leads. `results_count`/`status` → `data.results_count`. Database-mode counts are always free; realtime counts are billable.
-
-    Full reference: [Count leads](/api-reference/endpoint/search/count-database-leads) · [Realtime](/api-reference/endpoint/search/count-realtime-leads)
-  </Accordion>
-
-  <Accordion title="7. Search companies by ICP">
+  <Accordion title="5. Search companies by ICP">
     |  | Old | New |
     | --- | --- | --- |
     | Method | `POST` | `POST` |
     | Path | `/api/linkedin/companies/by_icp/` | `/api/v1/search/{database\|realtime}/companies/` |
 
-    **Request** — most filters keep their name: `company_types`, `headcounts`, `industries`, `keywords`, `locations`, `num_of_followers`, `limit_by`, `offset_by`. New: `exclude_industries`, `exclude_locations`, `exclude_ids`, `exclude_domains`, `technologies`, `company_names`, `strict` (any mode) and `revenues_range`, `department_headcount`, `headcount_growth`, `hiring_on_linkedin`, `linkedins_links` (realtime mode only).
+    **Request:** most filters keep their name: `company_types`, `headcounts`, `industries`, `keywords`, `locations`, `num_of_followers`, `limit_by`, `offset_by`. New: `exclude_industries`, `exclude_locations`, `exclude_ids`, `exclude_domains`, `technologies`, `company_names`, `strict` (any mode) and `revenues_range`, `department_headcount`, `headcount_growth`, `hiring_on_linkedin`, `linkedins_links` (realtime mode only).
 
     **Request field mapping:**
 
     | Old field | New field | Notes |
     | --- | --- | --- |
-    | `get_max_companies` | — | Removed, no v1 equivalent. |
+    | `get_max_companies` | none | Removed, no v1 equivalent. |
     | `revenues_range` | `revenues_range` | Same `{min, max}` shape, in millions of USD (`{"min": 1, "max": 10}` is \$1M to \$10M), but now realtime mode only. |
-    | `website_blacklist` | — | Removed, no v1 equivalent. |
+    | `website_blacklist` | none | Removed, no v1 equivalent. |
 
-    **Response:** item field names largely match [Enrich company](#enrich), but each item's identifier is returned as `linkedin_id`, not `id`. `amount` → `meta.amount_charged` (positive now); `time_cached` removed.
+    **Response:** item field names largely match [Enrich company](#company-enrich), but each item's identifier is returned as `linkedin_id`, not `id`. `amount` becomes `meta.amount_charged` (positive now); `time_cached` removed.
 
     Full reference: [Search companies](/api-reference/endpoint/search/database-companies) · [Realtime](/api-reference/endpoint/search/realtime-companies)
   </Accordion>
 
-  <Accordion title="8. Count companies by ICP">
+  <Accordion title="6. Count companies by ICP">
     |  | Old | New |
     | --- | --- | --- |
     | Method | `POST` | `POST` |
     | Path | `/api/linkedin/companies/by_icp/get_count/` | `/api/v1/search/{database\|realtime}/companies/count/` |
 
-    Same request filters as Search companies. `results_count` → `data.results_count`. Database-mode counts are always free; realtime counts are billable.
+    Same request filters as Search companies. `results_count` becomes `data.results_count`. Database-mode counts are always free; realtime counts are billable.
 
     Full reference: [Count companies](/api-reference/endpoint/search/count-database-companies) · [Realtime](/api-reference/endpoint/search/count-realtime-companies)
   </Accordion>
 </AccordionGroup>
 
-### Enrich
+### Company enrich
 
 <AccordionGroup>
-  <Accordion title="9. Enrich company by URL">
+  <Accordion title="7. Enrich company by URL">
     |  | Old | New |
     | --- | --- | --- |
     | Method | `POST` | `POST` |
@@ -272,7 +228,7 @@ General changes across all endpoints:
     | --- | --- | --- |
     | `company` | `data` | Same object with the same field names: `name`, `domain`, `website`, `industry`, `linkedin_link`, `linkedin_id`, `headcount_range`, `hq_city`, `hq_country` and the rest. |
     | `amount` | `meta.amount_charged` | Cost in USD instead of a negative credit count. |
-    | — | `data.id` | New. The company's LinkedIn ID as a string, the same value as `linkedin_id`. Pass it as `id` to enrich the company again. |
+    | none | `data.id` | New. The company's LinkedIn ID as a string, the same value as `linkedin_id`. Pass it as `id` to enrich the company again. |
 
     `headcount_exact` is returned only on accounts with exact headcount enabled, the same as before.
 
@@ -320,93 +276,18 @@ General changes across all endpoints:
     Full reference: [Enrich company (realtime)](/api-reference/endpoint/enrich/enrich-realtime-company)
   </Accordion>
 
-  <Accordion title="10. Enrich lead by LinkedIn URL">
-    |  | Old | New |
-    | --- | --- | --- |
-    | Method | `POST` | `POST` |
-    | Path | `/api/linkedin/leads/by_link/` | `/api/v1/enrich/{database\|realtime}/lead/` |
-
-    **Request:** send exactly one identifier. The legacy `up_to_the_second_fresh` flag picks the path instead.
-
-    | Old input | New |
-    | --- | --- |
-    | `url` (LinkedIn profile URL) | `linkedin_url`. `url` is still accepted as an alias. |
-    | `email` | `email` |
-    | `up_to_the_second_fresh` omitted or `false` (cached data) | [`/enrich/database/lead/`](/api-reference/endpoint/enrich/enrich-database-lead) |
-    | `up_to_the_second_fresh: true` (live lookup) | [`/enrich/realtime/lead/`](/api-reference/endpoint/enrich/enrich-realtime-lead) |
-    | `posts`, `comments`, `reactions`, `people_also_viewed`, `get_full_experience` | Same names, same meaning. |
-
-    The new endpoint also accepts `id`: the lead `id` from a previous Search or Enrich response.
-
-    **Response:** the lead object keeps all of its field names (`job_title`, `headline`, `location`, `company_name`, `company_website`, `company_industry`, `jobs`, `educations` and the rest). Only the envelope changes: the object moves from `lead` to `data`, and the negative credit count in `amount` becomes the cost in USD in `meta.amount_charged`.
-
-    | Old | New | Notes |
-    | --- | --- | --- |
-    | `lead` | `data` | Same object with the same field names. |
-    | `amount` | `meta.amount_charged` | Cost in USD instead of a negative credit count. |
-    | — | `data.id` | New. The same value as `sales_id`. Pass it as `id` to enrich, or as `lead_id` to the email and phone finders. |
-    | — | `data.has_current_position` | New. `false` when the profile lists no current position. In that case `job_title` holds the headline, which the legacy endpoint left empty. |
-
-    The database and realtime responses carry different field sets, as the legacy cached and fresh modes did. Database adds derived fields such as `seniority`, `schools` and `past_companies`. Realtime adds `input_url`, `raw_headline` and `job_description`. Both are in the [Lead schema](/api-reference/endpoint/enrich/enrich-database-lead).
-
-    **Example, before and after** (abridged):
-
-    <CodeGroup>
-    ```json Before (legacy)
-    {
-      "amount": -1,
-      "lead": {
-        "sales_id": "ACwAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9",
-        "first_name": "Jordan",
-        "last_name": "Ellis",
-        "headline": "CEO at Microsoft",
-        "location": "Seattle, Washington, United States",
-        "linkedin_url": "https://www.linkedin.com/in/jordan-ellis",
-        "job_title": "CEO",
-        "company_id": "1035",
-        "company_name": "Microsoft",
-        "company_website": "https://news.microsoft.com/",
-        "company_industry": "Software Development"
-      }
-    }
-    ```
-
-    ```json After (v1)
-    {
-      "data": {
-        "id": "ACwAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9",
-        "sales_id": "ACwAAAE9bk0BxY7Qf2mN4pR8sT1vW3zA5cE6gH9",
-        "first_name": "Jordan",
-        "last_name": "Ellis",
-        "headline": "CEO at Microsoft",
-        "location": "Seattle, Washington, United States",
-        "linkedin_url": "https://www.linkedin.com/in/jordan-ellis",
-        "has_current_position": true,
-        "job_title": "CEO",
-        "company_id": "1035",
-        "company_name": "Microsoft",
-        "company_website": "https://news.microsoft.com/",
-        "company_industry": "Software Development"
-      },
-      "meta": { "amount_charged": 0.02 }
-    }
-    ```
-    </CodeGroup>
-
-    Full reference: [Enrich lead (database)](/api-reference/endpoint/enrich/enrich-database-lead) · [Realtime](/api-reference/endpoint/enrich/enrich-realtime-lead)
-  </Accordion>
 </AccordionGroup>
 
 ### Email
 
 <AccordionGroup>
-  <Accordion title="11. Find email by name and domain">
+  <Accordion title="8. Find email by name and domain">
     |  | Old | New |
     | --- | --- | --- |
     | Method | `POST` | `POST` |
     | Path | `/api/linkedin/email_finder/` | `/api/v1/email/find/` |
 
-    **Request** — same 3 fields, unchanged:
+    **Request:** the same 3 fields, unchanged:
     ```json
     {
       "first_name": "Jack",
@@ -414,7 +295,7 @@ General changes across all endpoints:
       "domain": "platformscience.com"
     }
     ```
-    The new endpoint also supports finding an email by `lead_id` or `linkedin_url` instead of name + domain — not required for a straight migration, but available if useful.
+    `middle_name` is optional. It widens the set of address patterns tried when the company uses middle names.
 
     **Response field mapping:**
 
@@ -424,13 +305,14 @@ General changes across all endpoints:
     | `result` | `data.result` | `"valid"` / `"invalid"` / `"unknown"`. |
     | `catch_all` | `data.catch_all` | Now a real boolean, not the string `"true"`/`"false"`. |
     | `email_format` | `data.email_format` | Unchanged. |
-    | `exist` | `data.result` | Merged into `result` — a separate boolean is no longer returned. |
+    | `exist` | `data.result` | Merged into `result`. A separate boolean is no longer returned. |
     | `mx_domain` | `data.mx_domain` | Unchanged. |
-    | `first_name`, `last_name`, `domain` | — | No longer echoed back — you already have them from the request. |
-    | `error`, `logs` | — | Removed. |
-    | — | `meta.amount_charged` | New: cost of this call in USD. |
+    | `first_name`, `last_name`, `domain` | none | No longer echoed back. You already have them from the request. |
+    | `error`, `logs` | none | Removed. |
+    | none | `data.email_status` | New: `verified`, `catchall_verified` or `catchall_unverified` ("Probably valid", not billed). |
+    | none | `meta.amount_charged` | New: cost of this call in USD. |
 
-    **Example — before / after:**
+    **Example, before and after:**
 
     <CodeGroup>
     ```json Before (legacy)
@@ -465,18 +347,18 @@ General changes across all endpoints:
     ```
     </CodeGroup>
 
-    **Note:** legacy accepted a batch array in one call; v1 is single-item — use the [bulk endpoint](/api-reference/endpoint/emails/email-finder-bulk) for batches instead of looping.
+    **Note:** legacy accepted a batch array in one call; v1 is single-item. Use the [bulk endpoint](/api-reference/endpoint/emails/email-finder-bulk) for batches instead of looping.
 
     Full reference: [Email Finder](/api-reference/endpoint/emails/email-finder)
   </Accordion>
 
-  <Accordion title="12. Validate emails">
+  <Accordion title="9. Validate emails">
     |  | Old | New |
     | --- | --- | --- |
     | Method | `POST` | `POST` |
     | Path | `/api/linkedin/email_validator/` | `/api/v1/email/validate/` |
 
-    **Request** — legacy took a bare array of email strings; v1 requires an object wrapper:
+    **Request:** legacy took a bare array of email strings; v1 requires an object wrapper:
 
     <CodeGroup>
     ```json Before (legacy)
@@ -497,10 +379,10 @@ General changes across all endpoints:
     | `catch_all` | `data[].catch_all` | Unchanged. |
     | `exist` | `data[].exist` | Unchanged. |
     | `error` | `data[].error` | Unchanged, `null` on success. |
-    | `source`, `mx_domain`, `logs` | — | Removed. |
-    | — | `meta.amount_charged` | New: cost of this call, billed per email validated. |
+    | `source`, `mx_domain`, `logs` | none | Removed. |
+    | none | `meta.amount_charged` | New: cost of this call, billed per email validated. |
 
-    **Example — before / after:**
+    **Example, before and after:**
 
     <CodeGroup>
     ```json Before (legacy)
@@ -539,18 +421,15 @@ General changes across all endpoints:
 
 | # | Old endpoint | New endpoint |
 | --- | --- | --- |
-| 1 | `POST /api/auth/token/login/` | *(retired — use a static API key)* |
+| 1 | `POST /api/auth/token/login/` | *(retired, use a static API key)* |
 | 2 | `GET /api/auth/users/me/` | [`GET /api/v1/accounts/me/`](/api-reference/endpoint/accounts/get-account-me) |
 | 3 | `GET /api/auth/transactions/` | [`GET /api/v1/accounts/transactions/`](/api-reference/endpoint/accounts/get-account-transactions) |
 | 4 | `GET /api/auth/transactions/spent_credits/` | [`GET /api/v1/accounts/usage/`](/api-reference/endpoint/accounts/get-account-usage) |
-| 5 | `POST /api/linkedin/leads/by_icp/` | [`POST /api/v1/search/{database\|realtime}/leads/`](/api-reference/endpoint/search/database-leads) |
-| 6 | `POST /api/linkedin/leads/by_icp/get_count/` | [`POST /api/v1/search/{database\|realtime}/leads/count/`](/api-reference/endpoint/search/count-database-leads) |
-| 7 | `POST /api/linkedin/companies/by_icp/` | [`POST /api/v1/search/{database\|realtime}/companies/`](/api-reference/endpoint/search/database-companies) |
-| 8 | `POST /api/linkedin/companies/by_icp/get_count/` | [`POST /api/v1/search/{database\|realtime}/companies/count/`](/api-reference/endpoint/search/count-database-companies) |
-| 9 | `POST /api/linkedin/companies/by_link/` | [`POST /api/v1/enrich/{database\|realtime}/company/`](/api-reference/endpoint/enrich/enrich-realtime-company) |
-| 10 | `POST /api/linkedin/leads/by_link/` | [`POST /api/v1/enrich/{database\|realtime}/lead/`](/api-reference/endpoint/enrich/enrich-realtime-lead) |
-| 11 | `POST /api/linkedin/email_finder/` | [`POST /api/v1/email/find/`](/api-reference/endpoint/emails/email-finder) |
-| 12 | `POST /api/linkedin/email_validator/` | [`POST /api/v1/email/validate/`](/api-reference/endpoint/emails/email-validation) |
+| 5 | `POST /api/linkedin/companies/by_icp/` | [`POST /api/v1/search/{database\|realtime}/companies/`](/api-reference/endpoint/search/database-companies) |
+| 6 | `POST /api/linkedin/companies/by_icp/get_count/` | [`POST /api/v1/search/{database\|realtime}/companies/count/`](/api-reference/endpoint/search/count-database-companies) |
+| 7 | `POST /api/linkedin/companies/by_link/` | [`POST /api/v1/enrich/{database\|realtime}/company/`](/api-reference/endpoint/enrich/enrich-realtime-company) |
+| 8 | `POST /api/linkedin/email_finder/` | [`POST /api/v1/email/find/`](/api-reference/endpoint/emails/email-finder) |
+| 9 | `POST /api/linkedin/email_validator/` | [`POST /api/v1/email/validate/`](/api-reference/endpoint/emails/email-validation) |
 
 ### Error handling
 
@@ -568,14 +447,14 @@ Every v1 endpoint uses the same [error envelope](/api-reference/errors):
 | `400` | Validation error. |
 | `401` | Missing or invalid API token. |
 | `402` | Insufficient account balance (`"Insufficient funds in the account."`). |
-| `403` | Account/plan doesn't have access to this endpoint. |
+| `403` | Account or plan doesn't have access to this endpoint. `"code": "leads_off"` means the request asked for people data, which the account does not include. See [Errors](/api-reference/errors#people-data-is-not-available). |
 | `429` | Rate limit exceeded. |
 
 ### Migration checklist
 
 <Steps>
   <Step title="Get a static API key">
-    If you're still calling `/api/auth/token/login/`, stop — grab a key from [account settings](https://app.generect.com/settings/billing) and send it as `Authorization: Token <key>` on every request.
+    If you're still calling `/api/auth/token/login/`, stop. Grab a key from [account settings](https://app.generect.com/settings/billing) and send it as `Authorization: Token <key>` on every request.
   </Step>
   <Step title="Swap paths">
     Replace each legacy path with its `/api/v1/...` equivalent from the [Quick reference](#quick-reference) table above.
@@ -584,10 +463,10 @@ Every v1 endpoint uses the same [error envelope](/api-reference/errors):
     Read results from `data` and cost from `meta.amount_charged` instead of a flat payload or a negative root-level `amount`.
   </Step>
   <Step title="Keep your field reads">
-    Field names inside the lead and company objects did not change, only the wrapper did: read `data.company_name` where you read `lead.company_name`, and `data.linkedin_link` where you read `company.linkedin_link`.
+    Field names inside the company object did not change, only the wrapper did: read `data.linkedin_link` where you read `company.linkedin_link`, and `data.domain` where you read `company.domain`.
   </Step>
   <Step title="Prioritize the deprecated search endpoints">
-    Migrate the four `by_icp` endpoints first — they're already flagged `deprecated` in the API spec.
+    Migrate the company `by_icp` endpoints first. They're already flagged `deprecated` in the API spec.
   </Step>
   <Step title="Test in database mode, then go live">
     Validate with a free `database` count, then read [Limits](/api-reference/limits) and [Errors](/api-reference/errors) before production.
@@ -596,20 +475,15 @@ Every v1 endpoint uses the same [error envelope](/api-reference/errors):
 
 ## Renamed search controls
 
-Several search controls were renamed to say what they do. **The old spellings keep
-working** — the API accepts both and treats them identically, so nothing breaks if
+Some search controls were renamed to say what they do. **The old spellings keep
+working:** the API accepts both and treats them identically, so nothing breaks if
 you do nothing. New integrations should use the names on the right, and existing
 ones can switch whenever convenient.
 
 | Old | New | Why |
 | --- | --- | --- |
-| `get_max_leads`, `get_max_companies` | `include_total_count` | It never returned "more leads" — it adds `results_count` to the response. One name now covers both searches. |
-| `search_emails` | `include_emails` | Was one character away from `emails`, which meant the opposite (addresses you send *in*). |
-| `emails` | `find_by_emails` | Reads as "return emails"; it actually finds the people behind addresses you supply. |
-| `full_data` | `include_full_profile` | Says which data, and matches the `include_*` convention. |
-| `max_investigated_leads` | `max_profiles_scanned` | "Investigated" was internal jargon. |
-| `skip_1_symbol_name` | `skip_truncated_names` | Describes the case (LinkedIn-abbreviated names) rather than a character count. |
-| `website_blacklist` | `apply_domain_blocklist` | A boolean needs a verb — the old noun read as if it took a list. |
+| `get_max_companies` | `include_total_count` | It adds `results_count` to the response, which the old name did not say. |
+| `website_blacklist` | `apply_domain_blocklist` | A boolean needs a verb. The old noun read as if it took a list. |
 
 If you send both spellings of the same control in one request, the old one wins and
 the new one is ignored, so migrate a control in a single step rather than leaving
@@ -618,8 +492,8 @@ both in place.
 ## A typical migration path
 
 1. Swap your auth to the `Authorization: Token` header.
-2. Replace your search call with `database` mode first — it's the cheapest, fastest equivalent — and only move specific calls to `realtime` when you need live freshness or [advanced filters](/api-reference/database-vs-realtime).
-3. Replace enrichment and email/phone lookups with the endpoints above, and remove any "charged on no-match" handling — Generect doesn't bill empty results.
+2. Replace your company search call with `database` mode first, the cheapest and fastest equivalent, and only move specific calls to `realtime` when you need live freshness or [advanced filters](/api-reference/database-vs-realtime).
+3. Replace company enrichment and email lookups with the endpoints above, and remove any "charged on no-match" handling. Generect doesn't bill empty results.
 4. Read [Limits](/api-reference/limits) and [Errors](/api-reference/errors) before going to production.
 
 Need a mapping for a provider not listed here? Contact [support@generect.com](mailto:support@generect.com).

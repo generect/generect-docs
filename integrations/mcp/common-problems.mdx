@@ -8,14 +8,14 @@ description: This page describes common Problems you may encounter when using **
 ## The agent spent more credits than I expected
 
 **Cause:** full search rows, realtime searches and enrichments are billed **per
-returned row**, so an agent that pulls full rows before sizing the audience pays
+returned row**, so an agent that pulls full rows before sizing the market pays
 for every row it looks at, including the ones it then throws away.
 
 **Solution:**
-- Size the audience with `count_leads` / `count_companies` first: cached counts
-  are **free** and also return the cost of the next step at your account's rates.
-- Browse real people with free thin rows (`search_leads` with `detail: "thin"`)
-  before paying for full rows or emails.
+- Size the market with `count_companies` first: cached counts are **free** and
+  also return the cost of the next step at your account's rates.
+- Browse companies with free thin rows (`search_companies` with `detail: "thin"`)
+  before paying for full rows or enrichments.
 - Keep `mode` on `auto` (the default) or `database`. `realtime` costs more per row,
   and a realtime *count* is billable.
 - Check `cost.amount_charged_usd` in each response, and `get_balance` before and
@@ -48,14 +48,14 @@ for every row it looks at, including the ones it then throws away.
 ---
 
 ## Timeout error
-**Cause:** The API request took longer than the default timeout (1 minute). For example, a lead search may take longer with very broad filters.
+**Cause:** The API request took longer than the default timeout (1 minute). For example, a realtime company search may take longer with very broad filters.
 
 **Solution:**  
 - If you are using local MCP: increase the timeout limit in your MCP configuration (default: `60000` ms).
 ```json
 "GENERECT_TIMEOUT_MS": "180000"
 ```
-- Try refining your query (e.g., add more filters for leads or companies).
+- Try refining your query (for example, add more company filters).
 
 ---
 
@@ -75,5 +75,5 @@ for every row it looks at, including the ones it then throws away.
 **Cause**: The LLM decides when to call external tools, so it may not always trigger them.
 
 **Solution**:
-- Rephrase your request in a way that makes tool usage more likely (e.g., explicitly ask to "search leads").
+- Rephrase your request in a way that makes tool usage more likely (for example, explicitly ask to "search companies").
 - Check that the MCP server is shown as active in the client's settings.

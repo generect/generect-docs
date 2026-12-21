@@ -2,128 +2,134 @@
 title: Data discovery
 ---
 
-### 1\. SaaS platform displays search results to users for \$0.002 a result (Preview API)
+Company search returns companies only. To reach someone at a company you already know, use the
+[work email finder](/api-reference/endpoint/emails/email-finder) with a first name, a last name and
+the company domain.
+
+### 1\. Build a list of companies that match your ICP (Search API, database)
 
 **Who it's for**
 
-SaaS platforms (Clay, n8n, AI SDR tools), developers building lead discovery features.
+SaaS platforms, data teams, sales and marketing teams building account lists.
 
 **Problem**
 
-SaaS platforms want to show search results to their users, but paying the full enrichment price for every displayed lead — before the user decides to buy contact data — makes "browse → decide → reveal" flows too expensive to build.
+Teams need a list of target companies by industry, size and location, fast and at a predictable cost.
 
 **What Generect enables**
 
-Preview API returns masked cached lead data, such as name, title, company, location, industry, and seniority, with a unique lead ID. Browsing costs \$0.002 per lead shown — a tenth of the database enrichment price — and the full price is paid only when a user reveals a profile or contact data.
+`POST /search/database/companies/` returns cached companies that match your filters in under a second.
+With `detail: "thin"` it returns name, industry, size and location at no charge, up to a daily quota.
 
 **How it works**
 
-1. Your app sends ICP filters to `POST /preview/leads/`
-2. Generect returns masked cached data: name, title, company, location, industry, seniority, and lead ID
-3. Your users browse and select leads
-4. Call `POST /enrich/database/lead/` with `id` for selected leads
-5. Pay \$0.002 per lead shown in step 2, and the enrichment price only for the ones your users select
+1. Define your ICP: industries, headcounts, locations, company types
+2. Call `POST /search/database/companies/`
+3. Keep the companies that fit
+4. Enrich the ones you keep with `POST /enrich/database/company/` to get the domain, website and headquarters
 
 **Input data**
 
-Job titles, seniorities, locations, company industries, company headcount
+Industries, headcounts, locations, company types, founded year, excluded domains
 
 **Outcome**
 
-- Cheaper browsing for end users (cached data)
-- Pay only for actionable data (email, phone, or full profile)
-- Higher conversion from "browse" to "purchase"
+- A clean account list in one call
+- Free thin rows for browsing before you pay for full rows
+- Stable company IDs to enrich later
 
-### 3\. Real-time lead search with advanced filters (Search API \- Realtime)
+### 2\. Real-time company search with advanced filters (Search API, realtime)
 
 **Who it's for**
 
-Account-based sales teams, recruiters, enterprise sales targeting niche personas.
+Account-based sales teams, investors doing market mapping, partnerships managers.
 
 **Problem**
 
-Cached data may be outdated or lack granular filters. Teams targeting specific personas (e.g., "VP Engineering who changed jobs in last 6 months at Series B startups") need real-time filtering on those signals.
+Cached data may lack the signals you care about, such as recent funding, hiring or department growth.
 
 **What Generect enables**
 
-`/search/realtime/leads/` searches live data with advanced filters: keywords, past companies, schools, years in position, functions.
+`POST /search/realtime/companies/` searches live company data with advanced filters: keywords,
+technologies, follower ranges, recent funding or leadership changes, department headcount and growth,
+revenue ranges and hiring on LinkedIn.
 
 **How it works**
 
-1. Define precise ICP with advanced filters
-2. Call `POST /search/realtime/leads/`
-3. Get fresh, highly-targeted results (5-60 sec)
-4. Use for personalized outreach
+1. Define precise filters, for example "fintech, 51 to 200 employees, raised funding in the last 12 months"
+2. Call `POST /search/realtime/companies/`
+3. Get fresh results (5 to 60 seconds)
+4. Use them for account-based campaigns
 
 **Input data**
 
-All database filters \+ keywords, personas, past companies, schools, groups, years in position, functions
+All database filters \+ keywords, technologies, followers, recent activities, department headcount and growth, revenue
 
 **Outcome**
 
-- Up-to-date lead data
-- Hyper-targeted lists for ABM campaigns
-- Advanced filters not available in database mode
+- Up-to-date company data
+- Signals that are not available in database mode
+- Hyper-targeted account lists
 
-### 4\. Find companies and their contacts in a single request (Search API)
+### 3\. Find companies by the technologies they use (Search API)
 
 **Who it's for**
 
-B2B sales teams, partnerships managers, investors doing market mapping.
+Technology vendors, agencies and integrators selling into a specific stack.
 
 **Problem**
 
-Teams need both company and decision-maker data in one flow. Currently requires two separate searches and manual matching.
+You want companies that run a given tool, but you do not know the exact name the filter expects.
 
 **What Generect enables**
 
-`/search/database/company-leads/` or `POST /search/realtime/company-leads/` returns companies matching your ICP together with their key contacts in a single request.
+`GET /search/technologies/` returns the names the `technologies` filter accepts, searched by part of a
+name. It is always free.
 
 **How it works**
 
-1. Define company ICP: industry, headcount, location
-2. Add lead filters: target roles, seniority
-3. Call `POST /search/database/company-leads/`
-4. Get matched companies with their relevant contacts
+1. Call `GET /search/technologies/` with part of a name, for example `hubsp`
+2. Take the exact names from the answer
+3. Pass them as `technologies` to `POST /search/realtime/companies/`
 
 **Input data**
 
-Company filters (industry, headcount, location, type) \+ lead filters (roles, seniority)
+Part of a technology name
 
 **Outcome**
 
-- Company \+ contact data in one call
-- No manual matching needed
-- Faster account-based prospecting
+- Exact filter values, so the search does not silently match nothing
+- Account lists built around a real stack
 
-### 5\. Quickly estimate audience size before launching a campaign (Preview API)
+### 4\. Quickly estimate market size before a campaign (Search API, count)
 
 **Who it's for**
 
-Marketing teams, growth leads, campaign managers.
+Marketing teams, growth teams, campaign managers.
 
 **Problem**
 
-Before launching an outbound campaign, teams need to know: "How many leads match this ICP?" Without a free count, they either guess or pay to find out.
+Before launching a campaign, teams need to know how many companies match the ICP. Without a free count,
+they either guess or pay to find out.
 
 **What Generect enables**
 
-`POST /preview/leads/count/` returns the total number of matching leads — always free.
+`POST /search/database/companies/count/` returns the number of matching companies, always free.
 
 **How it works**
 
 1. Define ICP filters
-2. Call `POST /preview/leads/count/`
-3. Get total count instantly, no charge
-4. Adjust filters until the audience size is right
-5. Proceed to search/enrich
+2. Call `POST /search/database/companies/count/`
+3. Get the total instantly, no charge
+4. Adjust filters until the market size is right
+5. Proceed to search and enrich
 
 **Input data**
 
-Job titles, seniorities, locations, industries, headcount
+Industries, headcounts, locations, company types
 
 **Outcome**
 
-- Free audience sizing before any spend
+- Free market sizing before any spend
 - Better campaign planning and budget estimation
 - Faster ICP iteration
