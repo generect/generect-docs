@@ -1,0 +1,23 @@
+---
+sidebarTitle: "By description"
+openapi: post /api/v1/search/ai/companies/
+---
+
+## Use Case:
+Find companies when you can describe them but not filter them: "small companies in France that make cheese". The text is split into exact filters (France) and a description (makes cheese), and `filters` in the answer shows how it was read.
+
+<Info>
+  This search is being tested with chosen accounts. Any other account gets `404`. To try it, write to [support@generect.com](mailto:support@generect.com).
+</Info>
+
+## Pricing
+`meta.amount_charged` on every answer is what the call charged.
+
+## What to know
+- The list is ordered by how close a company's own words are to yours. It does not prove that a company fits: [check the companies on their websites](/api-reference/endpoint/search/check-companies-on-websites) for that.
+- Look at `filters` first when the list is not what you expected. Change them and send them back in `filters` to search with exactly those.
+- `status` is `declined`, with the reason in `message`, when the text is not a company search. That is a `200`, not an error.
+- Companies only. Job titles found in the text come back in `people` and are not used.
+- 300 requests an hour per account.
+
+An agent can do both steps with one [MCP](/integrations/mcp/tools) tool, `find_companies_by_description`.
