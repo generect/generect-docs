@@ -3387,6 +3387,208 @@ paths:
                   results_count: 530
                 meta:
                   amount_charged: 0.04
+  /api/v1/search/ai/companies/:
+    post:
+      tags:
+        - 9. Search
+      summary: Find companies by a description
+      description: >-
+        Companies described in plain words, in any language. The text is split into
+        exact filters and a description; the companies that pass the filters come
+        back closest to the description first. Available to chosen accounts while it
+        is being tested: any other account gets `404`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DescriptionSearchRequest'
+            example:
+              query: small companies in France that make cheese
+              limit_by: 10
+      responses:
+        '200':
+          description: The companies found, and what the text was read as.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DescriptionSearchResponse'
+              examples:
+                Companies found:
+                  value:
+                    data:
+                      request_id: 6d3c1b52-8a0e-4a57-9d5b-2f1f0c7e4a10
+                      status: ok
+                      message: ''
+                      companies:
+                        - id: '1234567'
+                          name: Example Dairy
+                          domain: example.com
+                          website: https://www.example.com/
+                          industry: Dairy Product Manufacturing
+                          headcount_range: 11-50
+                          hq_city: Lyon
+                          hq_country: France
+                          fit: 'yes'
+                          fit_score: 0.52
+                      has_more: true
+                      filters:
+                        description: Makes cheese
+                        countries:
+                          - France
+                        exclude_countries: []
+                        locations: []
+                        exclude_locations: []
+                        industries: []
+                        exclude_industries: []
+                        headcounts: []
+                        founded_year:
+                          min: null
+                          max: null
+                        company_types: []
+                        company_names: []
+                      filters_count: 14210
+                      people: []
+                      not_applied: []
+                      warnings: []
+                    meta:
+                      amount_charged: 0.0
+                Not a company search:
+                  value:
+                    data:
+                      request_id: 0b6f3f0e-52a4-4f0c-8f6e-7d1f5d2b9c33
+                      status: declined
+                      message: Nothing narrows this search. Describe what the companies do, or name a country, size or industry.
+                      companies: []
+                      has_more: false
+                      filters:
+                        description: ''
+                        countries: []
+                        exclude_countries: []
+                        locations: []
+                        exclude_locations: []
+                        industries: []
+                        exclude_industries: []
+                        headcounts: []
+                        founded_year:
+                          min: null
+                          max: null
+                        company_types: []
+                        company_names: []
+                      filters_count: null
+                      people: []
+                      not_applied: []
+                      warnings: []
+                    meta:
+                      amount_charged: 0.0
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Page too long:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"limit_by": ["Ensure this value is less than or equal to 100."]}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: This search is not open for the account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: The search is down for the moment. Try again in a minute.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/search/ai/companies/{request_id}/check/:
+    post:
+      tags:
+        - 9. Search
+      summary: Check found companies on their websites
+      description: >-
+        Opens the website of each company of one search and says how likely the
+        company is what was asked for, with the sentence that shows it. Up to 25
+        companies in a call. Open for the same accounts as the search.
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          description: '`request_id` of the search.'
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyCheckRequest'
+            example:
+              company_ids:
+                - '1234567'
+      responses:
+        '200':
+          description: One row per company, in the order they got ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyCheckResponse'
+              example:
+                data:
+                  - company_id: '1234567'
+                    verdict: match
+                    probability: 0.98
+                    site: ok
+                    line: Makes goat cheese from its own herd
+                    quote: Nous fabriquons des fromages de chèvre fermiers.
+                    english: We make farmhouse goat cheeses.
+                    source: website
+                    source_url: https://www.example.com/
+                    size: null
+                meta:
+                  amount_charged: 0.0
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                Not from this search:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: {"company_ids": ["This search did not return some of these companies."]}
+                Only filters, no description:
+                  value:
+                    status: error
+                    status_code: 400
+                    detail: This search has no description to check the companies against.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No such search on this account, or the search is not open for it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: The check is down for the moment. Try again in a minute.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/webhooks/:
     get:
       tags:
@@ -4138,6 +4340,268 @@ components:
               type: string
               nullable: true
               description: Copy of the logo on Generect's storage, when cached.
+    DescriptionSearchRequest:
+      type: object
+      description: '`query`, `filters` or both.'
+      properties:
+        query:
+          type: string
+          maxLength: 2000
+          description: The companies wanted, in plain words.
+        limit_by:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+          description: Companies per page.
+        offset_by:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Where the page starts. The list ends at 1,000 companies.
+        rerank:
+          type: boolean
+          default: true
+          description: >-
+            A model reads the first 30 companies, drops the wrong ones and puts the
+            best first. `false` is faster and less precise. Keep the same value on
+            every page.
+        filters:
+          $ref: '#/components/schemas/DescriptionSearchFilters'
+    DescriptionSearchFilters:
+      type: object
+      description: >-
+        What a text was read as; an answer has every filter, empty when it was not
+        read. Sent back in a request, changed or not, they are used as given instead
+        of the ones read from `query`.
+      properties:
+        description:
+          type: string
+          description: What the companies do. It is compared with what each company says about itself.
+        countries:
+          type: array
+          items:
+            type: string
+          description: Countries of the headquarters, full English names.
+        locations:
+          type: array
+          items:
+            type: string
+          description: Cities, states or regions of the headquarters.
+        industries:
+          type: array
+          items:
+            type: string
+          description: LinkedIn industry names.
+        headcounts:
+          type: array
+          items:
+            type: string
+          description: Headcount buckets, as in the database company search.
+        founded_year:
+          type: object
+          properties:
+            min:
+              type: integer
+              nullable: true
+            max:
+              type: integer
+              nullable: true
+        company_types:
+          type: array
+          items:
+            type: string
+          description: Company types, as in the database company search.
+        company_names:
+          type: array
+          items:
+            type: string
+          description: Names of the companies wanted.
+        exclude_countries:
+          type: array
+          items:
+            type: string
+        exclude_locations:
+          type: array
+          items:
+            type: string
+        exclude_industries:
+          type: array
+          items:
+            type: string
+    DescriptionSearchResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            request_id:
+              type: string
+              format: uuid
+              description: The search, for the website check.
+            status:
+              type: string
+              enum:
+                - ok
+                - degraded
+                - declined
+              description: >-
+                `degraded`: a part of the search was down and the list is less precise.
+                `declined`: the text is not a company search, see `message`.
+            message:
+              type: string
+              description: Why the request was declined. Empty otherwise.
+            companies:
+              type: array
+              items:
+                $ref: '#/components/schemas/DescriptionSearchRow'
+            has_more:
+              type: boolean
+              description: There is a next page, `offset_by` plus `limit_by`.
+            filters:
+              $ref: '#/components/schemas/DescriptionSearchFilters'
+            filters_count:
+              type: integer
+              nullable: true
+              description: Companies that pass the exact filters, before the description. `null` without filters.
+            people:
+              type: array
+              items:
+                type: string
+              description: Job titles found in the text. This search does not use them.
+            not_applied:
+              type: array
+              items:
+                type: string
+              description: Parts of the text that are not a company search, such as "export to CSV".
+            warnings:
+              type: array
+              items:
+                type: string
+              description: Parts of the text that were applied differently than written, or not at all.
+        meta:
+          $ref: '#/components/schemas/Meta'
+    DescriptionSearchRow:
+      description: A company search row, and how close it is to the description.
+      allOf:
+        - $ref: '#/components/schemas/CompanySearchRow'
+        - type: object
+          properties:
+            fit:
+              type: string
+              nullable: true
+              enum:
+                - 'yes'
+                - maybe
+                - null
+              description: >-
+                `yes`: a model read the company and it fits. `maybe`: it fits in part, or
+                it is past the first 30 and was not read. With `rerank: false` it only
+                says how close the texts are.
+            fit_score:
+              type: number
+              nullable: true
+              description: How close the company's own text is to the description. `null` when nothing was compared.
+            icon_url:
+              type: string
+              nullable: true
+              description: The icon the company's website names for itself. Absent while the website was never read.
+    CompanyCheckRequest:
+      type: object
+      required:
+        - company_ids
+      properties:
+        company_ids:
+          type: array
+          minItems: 1
+          maxItems: 25
+          items:
+            type: string
+          description: '`id`s of companies this search returned.'
+        what:
+          type: string
+          maxLength: 300
+          description: Replaces the description the companies are judged by.
+    CompanyCheckResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyCheck'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    CompanyCheck:
+      type: object
+      properties:
+        company_id:
+          type: string
+        verdict:
+          type: string
+          enum:
+            - match
+            - unsure
+            - 'no'
+            - unknown
+            - failed
+          description: >-
+            `match`: `probability` 0.7 and up. `unsure`: 0.4 to 0.7. `no`: below 0.4, or the
+            website states another size than the one asked for. `unknown`: neither the website
+            nor LinkedIn says anything. `failed`: not checked this time, ask again.
+        probability:
+          type: number
+          nullable: true
+          description: >-
+            From 0 to 1, that the company does what was described. Country and size are not
+            part of it.
+        site:
+          type: string
+          enum:
+            - ok
+            - unreachable
+            - none
+          description: >-
+            `unreachable`: the website did not open, so the company is judged by LinkedIn
+            alone. `none`: it has no website of its own.
+        line:
+          type: string
+          description: What the company does in that respect.
+        quote:
+          type: string
+          description: One sentence of the company, word for word. Empty when no sentence says it.
+        english:
+          type: string
+          description: The sentence in English. Empty when there is none, or it is English already.
+        source:
+          type: string
+          nullable: true
+          enum:
+            - website
+            - linkedin
+            - null
+          description: Where the sentence stands.
+        source_url:
+          type: string
+          nullable: true
+        size:
+          type: object
+          nullable: true
+          description: The number of people the website states, when it is not what the record has.
+          properties:
+            people:
+              type: integer
+            range:
+              type: string
+            was:
+              type: string
+              nullable: true
+            quote:
+              type: string
+            english:
+              type: string
+            source_url:
+              type: string
+              nullable: true
     SearchCountResponse:
       type: object
       properties:

@@ -133,7 +133,9 @@
                   "api-reference/endpoint/search/database-companies",
                   "api-reference/endpoint/search/count-realtime-companies",
                   "api-reference/endpoint/search/count-database-companies",
-                  "api-reference/endpoint/search/technologies"
+                  "api-reference/endpoint/search/technologies",
+                  "api-reference/endpoint/search/companies-by-description",
+                  "api-reference/endpoint/search/check-companies-on-websites"
                 ]
               }
             ]

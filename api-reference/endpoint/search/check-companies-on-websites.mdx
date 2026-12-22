@@ -1,0 +1,21 @@
+---
+sidebarTitle: "Check on websites"
+openapi: post /api/v1/search/ai/companies/{request_id}/check/
+---
+
+## Use Case:
+Know which of the companies you found really do what you asked for. Each company's own website is opened, and the answer has a `verdict`, a `probability` and the sentence that shows it, with its address.
+
+<Info>
+  Open for the same accounts as the [search by description](/api-reference/endpoint/search/companies-by-description).
+</Info>
+
+## Pricing
+`meta.amount_charged` on every answer is what the call charged.
+
+## What to know
+- Send `request_id` of the search and the `id`s of up to 25 companies it returned.
+- A call takes 3 to 15 seconds as a rule and 45 at most. With `Accept: text/event-stream` every company is sent as soon as it is ready, as `event: company` with the same object in `data`.
+- Country and size are not part of `probability`: the search has already filtered by them. When you asked for a size and the website states another one, the company is a `no` with `probability` `null`.
+- `failed` means the company was not checked this time. Ask for it again.
+- 200 requests an hour per account.
