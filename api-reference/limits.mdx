@@ -9,9 +9,9 @@ description: 'Rate limits, parallel requests and recommended timeouts'
 There is no monthly request quota. What you can run is bounded by your account balance and by the parallel-request caps below. Pricing depends on the operation and the number of results returned, and may increase with additional data flags. For exact pricing, see each endpoint's **Pricing** section or your [billing settings](https://app.generect.com/settings/billing).
 
 ## Parallel requests limit
-- [Company search](/api-reference/endpoint/search/realtime-companies), `POST /search/*/companies/`: 20 requests
+- [Company search](/api-reference/endpoint/search/realtime-companies), `POST /search/*/companies/`: 40 requests
 
-- [Company enrichment](/api-reference/endpoint/enrich/enrich-realtime-company), `POST /enrich/*/company/`: 50 requests
+- [Company enrichment](/api-reference/endpoint/enrich/enrich-realtime-company), `POST /enrich/*/company/`: 500 requests
 
 ## Recommended timeouts
 - [Company search](/api-reference/endpoint/search/realtime-companies): 300 seconds
@@ -20,7 +20,7 @@ There is no monthly request quota. What you can run is bounded by your account b
 
 ## Which endpoints are rate-limited
 
-The parallel-request limits above apply to **company search** and **company enrich** endpoints. **Email Finder, Email Validation, bulk jobs, search count endpoints, and account and webhook endpoints have no parallel-request cap.** They are bounded only by your balance and, for bulk jobs, the [50-item limit per request](/use-cases/api/bulk-processing).
+The parallel-request limits above apply to **company search** and **company enrich** endpoints. **Email Finder, Email Validation, bulk jobs, search count endpoints, and account and webhook endpoints have no parallel-request cap.** They are bounded only by your balance and, for bulk jobs, the [50-item limit per request](/use-cases/api/bulk-processing). The legacy `POST /api/linkedin/companies/by_icp/get_count/` is the exception: it shares the 40-request company search limit.
 
 Limits are enforced per **API token + source IP**, per operation type. Exceeding one returns HTTP `429` (see [Errors](/api-reference/errors)), so retry with **exponential backoff**.
 
@@ -29,7 +29,18 @@ Limits are enforced per **API token + source IP**, per operation type. Exceeding
 - **Bulk jobs** (company enrich bulk, email find bulk): up to **50 items** per request. A larger array is rejected with `400`.
 - **`POST /email/validate/`** has no fixed array cap, but it is a synchronous endpoint, so response time grows with batch size. Keep batches to **~50 emails** per request and parallelize, matching the bulk-endpoint convention.
 
-Responses do not currently include `X-RateLimit-*` or `Retry-After` headers. On a `429`, apply exponential backoff (see [Errors](/api-reference/errors)).
+## Rate limit headers
+
+Responses from an endpoint with a parallel-request limit carry these headers, whatever the status code (`200`, `401`, `402`, `429` and others):
+
+| Header | Meaning |
+| --- | --- |
+| `X-RateLimit-Limit` | How many requests of this operation you may have in flight at once: `40` for company search, `500` for company enrichment. |
+| `X-RateLimit-Remaining` | Free slots when the response left. It goes up again as soon as your other running requests finish, not on a schedule. |
+| `X-RateLimit-Scope` | Which limit applied: `companies_by_icp` for company search, `company_by_link` for company enrichment. |
+| `Retry-After` | On a `429` only: `1` (second). A slot frees as soon as one of your running requests finishes. |
+
+There is no `X-RateLimit-Reset`, because the limit counts requests running at the same time, not requests per minute. If you keep getting `429`, apply exponential backoff (see [Errors](/api-reference/errors)).
 
 ## Capacity limits on live data
 
