@@ -45,10 +45,10 @@ Exact per-operation prices for your account are in
 [billing settings](https://app.generect.com/settings/billing), and `get_balance`
 returns them too. See [Pricing](/billing/pricing) for the list rates.
 
-## Find companies by a description
+## AI company search
 
-`find_companies_by_description` takes the companies you want in plain words, in any
-language, and checks each one it finds on the company's own website.
+`ai_company_search` finds companies by what they do, make or sell, asked for in
+plain words in any language, and checks each one on the company's own website.
 
 <Info>
   This tool is being tested with chosen accounts, on the remote server
@@ -69,8 +69,9 @@ Every company comes with a `verdict` (`match`, `unsure`, `no`, `unknown`), a
 shows it, `quote_in_english` and `source_url`. The likeliest come first.
 `cost.amount_charged_usd` is what the search and the check charged together.
 
-Use it when the companies can be described but not filtered. When an industry, a
-size and a location say it all, `count_companies` and `search_companies` do.
+Use it when no industry filter names the business: a niche, a specialty, the
+potential customers of a product. When an industry, a size and a location say it
+all, `count_companies` and `search_companies` do.
 The same search in the REST API:
 [by description](/api-reference/endpoint/search/companies-by-description).
 
