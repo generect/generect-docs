@@ -3395,8 +3395,8 @@ paths:
       description: >-
         Companies described in plain words, in any language. The text is split into
         exact filters and a description; the companies that pass the filters come
-        back closest to the description first. Available to chosen accounts while it
-        is being tested: any other account gets `404`.
+        back closest to the description first. Open to every
+        account.
       requestBody:
         required: true
         content:
