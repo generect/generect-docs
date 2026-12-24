@@ -51,9 +51,10 @@ returns them too. See [Pricing](/billing/pricing) for the list rates.
 plain words in any language, and checks each one on the company's own website.
 
 <Info>
-  This tool is being tested with chosen accounts, on the remote server
-  (`https://mcp.generect.com/mcp`). Other accounts do not see it in the tool list.
-  To try it, write to [support@generect.com](mailto:support@generect.com).
+  Every account has this tool on the remote server
+  (`https://mcp.generect.com/mcp`). On the Free, Starter and Pro plans it spends
+  the credits of the plan: 10 for a company that matches, nothing for one that
+  does not. See the [plans](https://generect.com/pricing).
 </Info>
 
 | Input | Meaning |
@@ -67,7 +68,9 @@ plain words in any language, and checks each one on the company's own website.
 Every company comes with a `verdict` (`match`, `unsure`, `no`, `unknown`), a
 `probability` from 0 to 1, a `line` about it, the `quote` from its website that
 shows it, `quote_in_english` and `source_url`. The likeliest come first.
-`cost.amount_charged_usd` is what the search and the check charged together.
+`cost.amount_charged_usd` is what the search and the check charged your balance
+together. Credits of a plan are not in it: they are in your
+[billing settings](https://app.generect.com/settings/billing).
 
 Use it when no industry filter names the business: a niche, a specialty, the
 potential customers of a product. When an industry, a size and a location say it
