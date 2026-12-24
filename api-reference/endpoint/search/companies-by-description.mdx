@@ -7,11 +7,11 @@ openapi: post /api/v1/search/ai/companies/
 Find companies when you can describe them but not filter them: "small companies in France that make cheese". The text is split into exact filters (France) and a description (makes cheese), and `filters` in the answer shows how it was read.
 
 <Info>
-  This search is being tested with chosen accounts. Any other account gets `404`. To try it, write to [support@generect.com](mailto:support@generect.com).
+  Every account can use this search. On the Free, Starter and Pro plans it spends the credits of the plan: 10 for a company that matches, nothing for one that does not. See the [plans](https://generect.com/pricing).
 </Info>
 
 ## Pricing
-`meta.amount_charged` on every answer is what the call charged.
+`meta.amount_charged` on every answer is what the call charged your balance in US dollars. Credits of a plan are not in it: they are in your [billing settings](https://app.generect.com/settings/billing).
 
 ## What to know
 - The list is ordered by how close a company's own words are to yours. It does not prove that a company fits: [check the companies on their websites](/api-reference/endpoint/search/check-companies-on-websites) for that.

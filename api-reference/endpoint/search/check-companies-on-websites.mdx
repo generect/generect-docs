@@ -7,11 +7,11 @@ openapi: post /api/v1/search/ai/companies/{request_id}/check/
 Know which of the companies you found really do what you asked for. Each company's own website is opened, and the answer has a `verdict`, a `probability` and the sentence that shows it, with its address.
 
 <Info>
-  Open for the same accounts as the [search by description](/api-reference/endpoint/search/companies-by-description).
+  Open to every account, like the [search by description](/api-reference/endpoint/search/companies-by-description).
 </Info>
 
 ## Pricing
-`meta.amount_charged` on every answer is what the call charged.
+`meta.amount_charged` on every answer is what the call charged your balance in US dollars. On the Free, Starter and Pro [plans](https://generect.com/pricing) a match spends credits of the plan instead.
 
 ## What to know
 - Send `request_id` of the search and the `id`s of up to 25 companies it returned.
