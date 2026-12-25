@@ -13,8 +13,11 @@ safe to hand to an autonomous agent:
    human what it spent is quoting the biller, not guessing.
 
 <Info>
-  This page describes MCP server **0.15.0** and lists the tools for companies,
-  work emails, bulk jobs, webhooks and your account. Remote users
+  This page describes MCP server **0.17.0** and lists the tools for companies,
+  work emails, bulk jobs, webhooks and your account. The server shows each
+  account the tools and inputs it has. An account without lead data access,
+  which is every new account, does not see the realtime mode and
+  `confirm_spend_usd` described below. Remote users
   (`https://mcp.generect.com/mcp`) are always on the deployed version. Local
   users should run `npx generect-ultimate-mcp@latest`.
 </Info>
@@ -24,7 +27,7 @@ safe to hand to an autonomous agent:
 | Tool | What it gives you |
 |------|-------------------|
 | `count_companies` | How many companies match, plus the cost of the next step at **your** account's rates |
-| `get_balance` | Balance and your real per-operation prices. `include_usage` adds spend broken down by operation; `include_token_analytics` adds per-API-token request counts, which answers "which integration is making these calls?" |
+| `get_balance` | Your balance and what each operation costs you. `include_usage` adds spend broken down by operation; `include_token_analytics` adds per-API-token request counts, which answers "which integration is making these calls?" |
 | `search_companies` with `detail: "thin"` | Thin company rows up to a daily per-account quota. Thin rows carry no domain: `enrich_company` adds it for the companies you keep. Never billed: a spent quota is refused with a `429`, and a thin search is never sent to realtime (asking for both is an error) |
 | `get_bulk_job` | Status and results of a bulk job (the work was billed at submit time) |
 | `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook` | Manage the endpoints that receive bulk-job completion events, one tool per operation |
@@ -35,7 +38,7 @@ safe to hand to an autonomous agent:
 | Tool | Billed |
 |------|--------|
 | `count_companies` with `mode: "realtime"` | a flat \$0.04 per count at the standard price, even when the count is 0. Without `mode: "realtime"` a count is free |
-| `search_companies` | per returned row with `detail: "full"` or `mode: "realtime"`. Without `detail` a search returns free thin rows while the quota lasts, then continues with full rows billed per row and says so in `thin_unavailable`; with `mode: "auto"` (the default) it can also escalate to realtime for a filter the database lacks |
+| `search_companies` | per returned row with `detail: "full"` or `mode: "realtime"`. Without `detail` a search returns free thin rows, and once the quota is used up it stops and charges nothing. For an account with lead data access it continues with full rows billed per row and says so in `thin_unavailable`, and with `mode: "auto"` (the default) it can also escalate to realtime for a filter the database lacks |
 | `enrich_company` | per record found (not found is free) |
 | `generate_email` | per **valid** email found (a miss, and a "Probably valid" address, `email_status` `catchall_unverified`, are free). Input: a first name, a last name and the company domain (a middle name is optional) |
 | `validate_email` | per email **submitted**: every address, whatever the verdict |
@@ -104,13 +107,16 @@ list once instead of guessing:
 | `generect://vocabulary/industries` | all 434 industry names, each with its parent |
 | `generect://vocabulary/company-types` | company types |
 | `generect://vocabulary/headcounts` | headcount buckets |
-| `generect://vocabulary/follower-ranges` | follower buckets (realtime only) |
+| `generect://vocabulary/follower-ranges` | follower buckets (realtime only, for accounts with lead data access) |
 | `generect://account/pricing` | your real per-operation prices |
 | `generect://account/balance` | balance and month-to-date usage |
 
 Reading a resource is free and touches no data endpoint.
 
 ## Spend ceiling
+
+This applies to accounts with lead data access. At the prices of a new account no
+single call reaches the ceiling.
 
 A row cap bounds how many results you get, not how much you pay: the per-row
 price depends on the mode and your tier. So any call whose worst case exceeds the
@@ -122,6 +128,9 @@ This is checked **before** `start_bulk_job` submits, because a bulk job reserves
 its whole cost at submit time and cannot be called back.
 
 ## Database or realtime
+
+The realtime mode is listed for accounts with lead data access. For every other
+account the tools work on the database.
 
 Company search and company enrichment exist in two modes: cached `database`
 (sub-second, cheaper, **free counts**, core filters) and `realtime`, a real-time
@@ -176,7 +185,7 @@ get the same text and structured results as before.
 | `count_companies` | The market size, your filters, what the next step costs at your prices, and a button to see the first 25 |
 | `search_companies` | Company cards and a table |
 | `enrich_company` | A company card |
-| `get_balance` | Balance, this month's spend and your per-operation prices |
+| `get_balance` | Your balance and your per-operation prices |
 | `generate_email` | Which emails were found and what it cost |
 
 Money inside the cards follows the same rules as the tools:
