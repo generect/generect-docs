@@ -16,6 +16,11 @@ Find companies when you can describe them but not filter them: "small companies 
 ## What to know
 - The list is ordered by how close a company's own words are to yours. It does not prove that a company fits: [check the companies on their websites](/api-reference/endpoint/search/check-companies-on-websites) for that.
 - Look at `filters` first when the list is not what you expected. Change them and send them back in `filters` to search with exactly those.
+- Our database does not have who is hiring, how fast a company grows or the size of a department, and has the revenue of only a few companies. Such a condition is named in `not_applied`, and `live_search` holds a ready request for the [realtime company search](/api-reference/database-vs-realtime), which can check it. That search is paid, so we never send it for you.
+- An industry is looked for with the industries under it. `"sub_industries": true` in `filters` keeps only the ones you named.
+- To rule out a word, write `NOT agency` in the text or send `exclude_keywords` in `filters`. To leave out companies, send up to 10,000 websites in `exclude_domains`, or the names of your exclusion lists in `exclusion_lists`.
+- The list goes to the 10,000th company. After the 1,000th a page may be shorter than `limit_by`, so go on while `has_more` is `true`.
+- A continent or a region works like a country: "in the EU", "EMEA", "outside North America".
 - `status` is `declined`, with the reason in `message`, when the text is not a company search. That is a `200`, not an error.
 - Companies only. Job titles found in the text come back in `people` and are not used.
 - 300 requests an hour per account.

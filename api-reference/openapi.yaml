@@ -4358,7 +4358,10 @@ components:
           type: integer
           minimum: 0
           default: 0
-          description: Where the page starts. The list ends at 1,000 companies.
+          description: >-
+            Where the page starts. The list ends at 10,000 companies. After the
+            1,000th a page may be shorter than `limit_by`: go on while `has_more`
+            is `true`.
         rerank:
           type: boolean
           default: true
@@ -4366,6 +4369,24 @@ components:
             A model reads the first 30 companies, drops the wrong ones and puts the
             best first. `false` is faster and less precise. Keep the same value on
             every page.
+        exclude_domains:
+          type: array
+          maxItems: 10000
+          items:
+            type: string
+          description: >-
+            Websites of companies to leave out of this search. The page stays full
+            and `filters_count` is without them. Send them with every page.
+          example:
+            - example.com
+        exclusion_lists:
+          type: array
+          maxItems: 1000
+          items:
+            type: string
+          description: >-
+            Exclusion lists of your account for this search, by exact name or id,
+            beside the ones that apply to every search. Send them with every page.
         filters:
           $ref: '#/components/schemas/DescriptionSearchFilters'
     DescriptionSearchFilters:
@@ -4392,7 +4413,12 @@ components:
           type: array
           items:
             type: string
-          description: LinkedIn industry names.
+          description: LinkedIn industry names. Each one is looked for with the industries under it.
+        sub_industries:
+          type: boolean
+          description: >-
+            `true`: only the industries named, without the ones under them, as in the
+            database company search.
         headcounts:
           type: array
           items:
@@ -4429,6 +4455,48 @@ components:
           type: array
           items:
             type: string
+        exclude_keywords:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: >-
+            Words or phrases that must not be in the name, the tagline, the
+            specialities or the description of a company. In `query`: `NOT agency`,
+            `-"real estate"`.
+        revenues_range:
+          $ref: '#/components/schemas/LiveOnlyRange'
+        headcount_growth:
+          $ref: '#/components/schemas/LiveOnlyRange'
+        hiring_on_linkedin:
+          type: boolean
+          description: Has open jobs on LinkedIn. Only the live search can check it, see `live_search`.
+        department_headcount:
+          type: object
+          description: >-
+            People in one department: `name`, as in the realtime company search, with
+            `min`, `max` or both. Only the live search can check it, see `live_search`.
+          properties:
+            name:
+              type: string
+            min:
+              type: integer
+              nullable: true
+            max:
+              type: integer
+              nullable: true
+    LiveOnlyRange:
+      type: object
+      description: >-
+        `min`, `max` or both: revenue in millions of US dollars, growth in percent.
+        Only the live search can check it, see `live_search`.
+      properties:
+        min:
+          type: number
+          nullable: true
+        max:
+          type: number
+          nullable: true
     DescriptionSearchResponse:
       type: object
       properties:
@@ -4473,12 +4541,50 @@ components:
               type: array
               items:
                 type: string
-              description: Parts of the text that are not a company search, such as "export to CSV".
+              description: >-
+                Parts of the text that did not narrow the list: "export to CSV", or a
+                condition our database does not have, such as revenue.
             warnings:
               type: array
               items:
                 type: string
               description: Parts of the text that were applied differently than written, or not at all.
+            hidden:
+              type: integer
+              nullable: true
+              description: Companies your exclusion lists left out.
+            exclusion_lists:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+              description: The exclusion lists chosen for this search.
+            live_search:
+              type: object
+              nullable: true
+              description: >-
+                When the request has a condition only LinkedIn can check: a ready
+                request for the realtime company search. It is not sent and not
+                charged until you send it.
+              properties:
+                endpoint:
+                  type: string
+                body:
+                  type: object
+                conditions:
+                  type: array
+                  items:
+                    type: string
+                  description: The conditions the live search will check.
+                not_in_body:
+                  type: array
+                  items:
+                    type: string
+                  description: Parts of your request the live search has no field for.
         meta:
           $ref: '#/components/schemas/Meta'
     DescriptionSearchRow:
