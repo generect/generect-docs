@@ -27,7 +27,7 @@ safe to hand to an autonomous agent:
 | Tool | What it gives you |
 |------|-------------------|
 | `count_companies` | How many companies match, plus the cost of the next step at **your** account's rates |
-| `get_balance` | Your balance and what each operation costs you. `include_usage` adds spend broken down by operation; `include_token_analytics` adds per-API-token request counts, which answers "which integration is making these calls?" |
+| `get_balance` | Your balance and what each operation costs you. On the Free, Starter and Pro plans it starts with `plan_credits`: how many credits are left, how many the plan has a month and when they renew. `include_usage` adds spend broken down by operation; `include_token_analytics` adds per-API-token request counts, which answers "which integration is making these calls?" |
 | `search_companies` with `detail: "thin"` | Thin company rows up to a daily per-account quota. Thin rows carry no domain: `enrich_company` adds it for the companies you keep. Never billed: a spent quota is refused with a `429`, and a thin search is never sent to realtime (asking for both is an error) |
 | `get_bulk_job` | Status and results of a bulk job (the work was billed at submit time) |
 | `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook` | Manage the endpoints that receive bulk-job completion events, one tool per operation |
@@ -72,8 +72,8 @@ Every company comes with a `verdict` (`match`, `unsure`, `no`, `unknown`), a
 `probability` from 0 to 1, a `line` about it, the `quote` from its website that
 shows it, `quote_in_english` and `source_url`. The likeliest come first.
 `cost.amount_charged_usd` is what the search and the check charged your balance
-together. Credits of a plan are not in it: they are in your
-[billing settings](https://app.generect.com/settings/billing).
+together. Credits of a plan are not in it: `get_balance` shows how many are left,
+and so do your [billing settings](https://app.generect.com/settings/billing).
 
 Use it when no industry filter names the business: a niche, a specialty, the
 potential customers of a product. When an industry, a size and a location say it
@@ -185,7 +185,7 @@ get the same text and structured results as before.
 | `count_companies` | The market size, your filters, what the next step costs at your prices, and a button to see the first 25 |
 | `search_companies` | Company cards and a table |
 | `enrich_company` | A company card |
-| `get_balance` | Your balance and your per-operation prices |
+| `get_balance` | Your plan's credits, your balance and your per-operation prices |
 | `generate_email` | Which emails were found and what it cost |
 
 Money inside the cards follows the same rules as the tools:
