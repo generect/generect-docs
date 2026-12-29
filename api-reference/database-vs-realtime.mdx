@@ -65,6 +65,40 @@ Anything outside this set is rejected with `400` and a message pointing to the r
   re-check the spelling before concluding the market does not exist.
 </Warning>
 
+### Regions in `locations`
+
+Some values in the location list are regions rather than cities: metro
+areas such as `Dallas-Fort Worth Metroplex` or `Greater Orlando`, and
+census areas. In the database, companies are filed under their own city
+(Dallas, Fort Worth, Plano), so a region as a location matches almost
+nothing. The request still succeeds and returns `0` or a handful of
+results; as always, an empty answer costs nothing.
+
+Such an answer carries an extra top-level key, `search_notices`, on the
+database search and on its count. It names the region and the cities to
+search:
+
+```json
+{
+  "search_notices": [
+    {
+      "code": "location_is_a_region",
+      "location": "Dallas-Fort Worth Metroplex, Texas, United States",
+      "cities": [
+        "Dallas, Texas, United States",
+        "Fort Worth, Texas, United States",
+        "Plano, Texas, United States"
+      ],
+      "message": "Dallas-Fort Worth Metroplex, Texas, United States is a region. People and companies there are filed under their own city, so this location matches almost nobody. Search Dallas, Fort Worth or Plano instead."
+    }
+  ]
+}
+```
+
+Send the values in `cities` as `locations` instead. The key appears only
+when it applies; every other field of the response is unchanged. Treat a `code`
+you do not know by showing its `message`.
+
 ## Billing
 
 Both modes charge per returned result at their own rate. Real-time costs more than database. If nothing is found, nothing is charged. Database company search can also return thin rows for free with `"detail": "thin"`, up to a daily quota per account: see [Search database companies](/api-reference/endpoint/search/database-companies#free-thin-rows). Exact prices for your account are in your [billing settings](https://app.generect.com/settings/billing).
